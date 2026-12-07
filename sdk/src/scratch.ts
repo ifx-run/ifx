@@ -52,6 +52,15 @@ import {
 } from "./let-account";
 import { LetIxBuilder } from "./let-builder";
 
+function scratchTy<T extends IfxTy>(source: ScratchValue<T>): T {
+  if (source.__ifxTy === undefined) {
+    throw new Error(
+      "foreignFrameValue requires a typed ScratchValue (plan the source with let* first)"
+    );
+  }
+  return source.__ifxTy;
+}
+
 /** Zero literal used only to reserve a tape slot of `ty`. Not submitted as `ifx_let`. */
 function zeroExpr(ty: IfxTy): Expr {
   switch (ty) {
@@ -336,6 +345,48 @@ export class FrameScratch {
     return this.plan(binding.frameIndexCount());
   }
 
+  /** `Frame.authority` (no remaining account). */
+  letFrameAuthority(): ScratchValue<"pubkey"> {
+    return this.plan(binding.frameAuthority());
+  }
+
+  /**
+   * Copy `source` from another Ifx Frame.
+   * `source.ref.index` is that Frame's binding slot; `T` comes from `source`.
+   * `account` must be that Frame and must not be this instruction's `frame`.
+   */
+  letForeignFrameValue<T extends IfxTy>(
+    account: LetAccountInput,
+    source: ScratchValue<T>
+  ): ScratchValue<T> {
+    return this.plan(
+      binding.foreignFrameValue(0, source.ref.index),
+      [toLetAccountMeta(account)],
+      scratchTy(source)
+    );
+  }
+
+  /** Foreign Frame `generation`. */
+  letForeignFrameGeneration(account: LetAccountInput): ScratchValue<"u64"> {
+    return this.plan(binding.foreignFrameGeneration(0), [
+      toLetAccountMeta(account),
+    ]);
+  }
+
+  /** Foreign Frame `index_count`. */
+  letForeignFrameIndexCount(account: LetAccountInput): ScratchValue<"u16"> {
+    return this.plan(binding.foreignFrameIndexCount(0), [
+      toLetAccountMeta(account),
+    ]);
+  }
+
+  /** Foreign Frame `authority`. */
+  letForeignFrameAuthority(account: LetAccountInput): ScratchValue<"pubkey"> {
+    return this.plan(binding.foreignFrameAuthority(0), [
+      toLetAccountMeta(account),
+    ]);
+  }
+
   /** `remaining[i].is_signer` (runtime account meta). */
   letAccountIsSigner(account: LetAccountInput): ScratchValue<"bool"> {
     return this.plan(binding.accountIsSigner(0), [toLetAccountMeta(account)]);
@@ -581,9 +632,14 @@ export class FrameScratch {
   /** @internal */
   plan<T extends IfxTy = IfxTy>(
     letBinding: LetBinding,
-    letRemaining?: readonly AccountMeta[]
+    letRemaining?: readonly AccountMeta[],
+    explicitTy?: T
   ): ScratchValue<T> {
-    const ty = inferBindingTy(letBinding, this.indexTypes) as T;
+    const ty = (
+      explicitTy !== undefined
+        ? explicitTy
+        : inferBindingTy(letBinding, this.indexTypes)
+    ) as T;
     const valueType = tyForIfxTy(ty);
     const bindingIndex = this.nextIndex;
     if (this.indexCap !== undefined && bindingIndex >= this.indexCap) {
@@ -614,10 +670,13 @@ export class FrameScratch {
   /** @internal Used by {@link LetIxBuilder} and SPL helpers. */
   planAtRemainingIndex<T extends IfxTy = IfxTy>(
     letBinding: LetBinding,
-    remainingAccountIndex: number
+    remainingAccountIndex: number,
+    explicitTy?: T
   ): ScratchValue<T> {
     return this.plan(
-      remapBindingAccountIndex(letBinding, remainingAccountIndex)
+      remapBindingAccountIndex(letBinding, remainingAccountIndex),
+      undefined,
+      explicitTy
     );
   }
 

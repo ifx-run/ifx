@@ -377,6 +377,29 @@ export function encodeExpr(expr: AnyExpr): Buffer {
     return Buffer.concat([Buffer.from([EXPR_TAG.constPubkey]), bytes]);
   }
 
+  const emptyExpr: (keyof typeof EXPR_TAG)[] = [
+    "frameGeneration",
+    "frameIndexCount",
+    "frameAuthority",
+    "sysvarClockSlot",
+    "sysvarClockEpochStartTimestamp",
+    "sysvarClockEpoch",
+    "sysvarClockLeaderScheduleEpoch",
+    "sysvarClockUnixTimestamp",
+  ];
+  for (const key of emptyExpr) {
+    if (key in expr) {
+      return Buffer.from([EXPR_TAG[key]]);
+    }
+  }
+  if ("sysvarRentMinimumBalance" in expr) {
+    const n = expr.sysvarRentMinimumBalance as AnyRecord;
+    return Buffer.concat([
+      Buffer.from([EXPR_TAG.sysvarRentMinimumBalance]),
+      encodeExpr(exprField(n, "dataLen", "data_len")),
+    ]);
+  }
+
   throw new Error("invalid Expr");
 }
 
@@ -489,6 +512,15 @@ export function encodeLetBinding(binding: AnyRecord): Buffer {
       break;
     case "frameGeneration":
     case "frameIndexCount":
+    case "frameAuthority":
+      break;
+    case "foreignFrameValue":
+      parts.push(Buffer.from([v.accountIndex, v.valueIndex]));
+      break;
+    case "foreignFrameGeneration":
+    case "foreignFrameIndexCount":
+    case "foreignFrameAuthority":
+      parts.push(Buffer.from([v.accountIndex]));
       break;
     default:
       throw new Error(`unhandled LetBinding variant: ${key}`);

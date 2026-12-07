@@ -29,7 +29,11 @@ pub fn infer_binding_ty(
     match binding {
         LetBinding::Eval { expr } => infer_expr_ty(&PlannerCtx { index_types }, expr)
             .map_err(|e| ScratchError::BindingType(format!("eval type: {e:?}"))),
-        _ => Ok(binding.value_type()),
+        LetBinding::ForeignFrameValue { .. } => Err(ScratchError::BindingType(
+            "ForeignFrameValue type is not on the wire; pass ValueType to plan_foreign_frame_value"
+                .into(),
+        )),
+        other => Ok(other.value_type()),
     }
 }
 
@@ -125,6 +129,13 @@ pub fn remap_account_index(binding: LetBinding, account_index: u8) -> LetBinding
         UpgradeableProgramProgramDataAddress { .. } => {
             UpgradeableProgramProgramDataAddress { account_index }
         }
+        ForeignFrameValue { value_index, .. } => ForeignFrameValue {
+            account_index,
+            value_index,
+        },
+        ForeignFrameGeneration { .. } => ForeignFrameGeneration { account_index },
+        ForeignFrameIndexCount { .. } => ForeignFrameIndexCount { account_index },
+        ForeignFrameAuthority { .. } => ForeignFrameAuthority { account_index },
         other => other,
     }
 }

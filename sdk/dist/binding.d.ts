@@ -1,6 +1,6 @@
 import type { Expr, LetBinding, ValueType } from "./types";
 import type { IfxTy } from "./typed";
-/** `LetBinding` builders for `ifx_let` (wire enum tags `0`–`67`). */
+/** `LetBinding` builders for `ifx_let` (wire enum tags `0`–`72`). */
 export declare const binding: {
     accountDataSlice(ty: ValueType, accountIndex: number, offset: number, expectedProgramOwner: number): LetBinding;
     accountLamports(accountIndex: number): LetBinding;
@@ -70,6 +70,19 @@ export declare const binding: {
     upgradeableProgramDataTag(accountIndex: number): LetBinding;
     upgradeableProgramDataUpgradeAuthority(accountIndex: number): LetBinding;
     upgradeableProgramProgramDataAddress(accountIndex: number): LetBinding;
+    /** Current `Frame.authority`. No remaining account. */
+    frameAuthority(): LetBinding;
+    /**
+     * Copy binding `valueIndex` from another Ifx Frame in `remaining`.
+     * Tape type is **not** on the wire — use {@link FrameScratch.letForeignFrameValue}.
+     */
+    foreignFrameValue(accountIndex: number, valueIndex: number): LetBinding;
+    /** `remaining[accountIndex]` Frame `generation`. */
+    foreignFrameGeneration(accountIndex: number): LetBinding;
+    /** `remaining[accountIndex]` Frame `index_count`. */
+    foreignFrameIndexCount(accountIndex: number): LetBinding;
+    /** `remaining[accountIndex]` Frame `authority`. */
+    foreignFrameAuthority(accountIndex: number): LetBinding;
 };
 /** Frame tape type implied by a `LetBinding` variant. */
 export declare function inferBindingTy(b: LetBinding, indexTypes?: ReadonlyMap<number, IfxTy>): IfxTy;

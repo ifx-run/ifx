@@ -55,7 +55,7 @@ Anchor 可从 `idl/ifx.json` 生成 **client 层**（discriminator、账户 meta
 | 能力 | Anchor IDL client | `ifx-sdk` |
 |------|-------------------|-----------|
 | Program id、ix 壳、账户类型 | ✅ | ✅ |
-| 扁平 **`Expr`** Borsh（tag 0–51） | ❌ — Anchor 递归 coder **栈溢出** | ✅ |
+| 扁平 **`Expr`** Borsh（tag 0–60） | ❌ — Anchor 递归 coder **栈溢出** | ✅ |
 | **`FrameScratch`** / tape / remaining 去重 | ❌ | ✅ |
 | Structured / Raw CPI patch | ❌ | ✅（R3） |
 | 与 TS/Go golden 对齐 | ❌ | ✅ |
@@ -69,7 +69,7 @@ Anchor 可从 `idl/ifx.json` 生成 **client 层**（discriminator、账户 meta
 绝大多数集成方用 **`ifx-sdk`**、**`@ifx-run/sdk`** 或 **[`go-sdk`](../go-sdk/README.zh-CN.md)**：
 
 - `FrameScratch` 模拟 tape layout（`planRecordOffsets` + `indexCapForTapeLen`）
-- `expr.*` 构建扁平 `Expr` 树（Borsh tag 0–51）
+- `expr.*` 构建扁平 `Expr` 树（Borsh tag 0–60）
 - `letBuilder` / `ixLet` 去重 `remaining_accounts`
 
 Rust 后端应使用 **`ifx-sdk`** 组 tx — **不要** 为链下 path 依赖 **`ifx`** program crate。见 [`rust-sdk/README.zh-CN.md`](../rust-sdk/README.zh-CN.md) 与 `cargo test -p ifx-sdk --test localnet`。
@@ -97,8 +97,8 @@ Anchor 项目 **不需要** path 依赖 `ifx` program crate，也 **不需要** 
 
 | 类型 | 序列化 | 说明 |
 |------|--------|------|
-| `Expr` | **Borsh**，tag **0–51** | [implementation.zh-CN.md](./implementation.zh-CN.md) §5 |
-| `LetBinding` | enum tag **0–67** | [typed-let-bindings.zh-CN.md](./typed-let-bindings.zh-CN.md) |
+| `Expr` | **Borsh**，tag **0–60** | [implementation.zh-CN.md](./implementation.zh-CN.md) §5 |
+| `LetBinding` | enum tag **0–72** | [typed-let-bindings.zh-CN.md](./typed-let-bindings.zh-CN.md) |
 | `LetArgs.bindings` | `U8LenVec<LetBinding>` | u8 长度前缀 + 元素（最多 255） |
 | `Cpi` 步 | wire kind **`0/1/2`** + payload | **Static** / **RawPatched**（`U16LenVec` data + patches）/ **Structured**（`[2][accounts_start][accounts_len][StructuredCpiPatch Borsh…]`，无模板）— [structured-cpi-patches.zh-CN.md](./structured-cpi-patches.zh-CN.md) |
 | `ifx_patched_cpi` ix data | **`Cpi`**（Anchor 参数） | wire kind **`0/1/2`** + payload — 见 [structured-cpi-patches.zh-CN.md](./structured-cpi-patches.zh-CN.md) |

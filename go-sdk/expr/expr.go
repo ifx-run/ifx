@@ -75,6 +75,16 @@ type ConstPubkey struct {
 
 func (ConstPubkey) isExpr() {}
 
+// Leaf is a tag-only Expr (frame metadata and clock sysvars).
+type Leaf struct{ Tag uint8 }
+
+func (Leaf) isExpr() {}
+
+// RentMinimumBalance is Rent::minimum_balance(data_len) where DataLen is a U32 Expr.
+type RentMinimumBalance struct{ DataLen Node }
+
+func (RentMinimumBalance) isExpr() {}
+
 type Unary struct {
 	Tag     uint8
 	Operand Node
@@ -209,6 +219,26 @@ func F64(v float64) Node { return ConstF64(v) }
 
 func Pubkey(bytes [32]byte) Node { return ConstPubkey{Bytes: bytes} }
 
+func FrameGeneration() Node { return Leaf{Tag: constants.ExprTagFrameGeneration} }
+func FrameIndexCount() Node { return Leaf{Tag: constants.ExprTagFrameIndexCount} }
+func FrameAuthority() Node  { return Leaf{Tag: constants.ExprTagFrameAuthority} }
+func SysvarClockSlot() Node { return Leaf{Tag: constants.ExprTagSysvarClockSlot} }
+func SysvarClockEpochStartTimestamp() Node {
+	return Leaf{Tag: constants.ExprTagSysvarClockEpochStartTimestamp}
+}
+func SysvarClockEpoch() Node { return Leaf{Tag: constants.ExprTagSysvarClockEpoch} }
+func SysvarClockLeaderScheduleEpoch() Node {
+	return Leaf{Tag: constants.ExprTagSysvarClockLeaderScheduleEpoch}
+}
+func SysvarClockUnixTimestamp() Node {
+	return Leaf{Tag: constants.ExprTagSysvarClockUnixTimestamp}
+}
+
+// SysvarRentMinimumBalance is Rent::minimum_balance(dataLen). dataLen must be U32. Result is U64.
+func SysvarRentMinimumBalance(dataLen any) Node {
+	return RentMinimumBalance{DataLen: operand(dataLen)}
+}
+
 func Not(op any) Node     { return Unary{Tag: constants.ExprTagNot, Operand: operand(op)} }
 func Neg(op any) Node     { return Unary{Tag: constants.ExprTagNeg, Operand: operand(op)} }
 func IsZero(op any) Node  { return Unary{Tag: constants.ExprTagIsZero, Operand: operand(op)} }
@@ -268,7 +298,7 @@ func Select(cond, thenExpr, elseExpr any) Node {
 	return tern(constants.ExprTagSelect, cond, thenExpr, elseExpr)
 }
 
-// Sample returns the minimal parity sample for wire tag index 0..51 (tests/sdk_expr_parity.ts).
+// Sample returns the minimal parity sample for wire tag index 0..60 (tests/sdk_expr_parity.ts).
 func Sample(tag int) Node {
 	u64 := U64(1)
 	u128 := U128(2)
@@ -378,6 +408,24 @@ func Sample(tag int) Node {
 		return Select(b, u64, u64)
 	case 51:
 		return Pubkey([32]byte{})
+	case constants.ExprTagFrameGeneration:
+		return FrameGeneration()
+	case constants.ExprTagFrameIndexCount:
+		return FrameIndexCount()
+	case constants.ExprTagFrameAuthority:
+		return FrameAuthority()
+	case constants.ExprTagSysvarClockSlot:
+		return SysvarClockSlot()
+	case constants.ExprTagSysvarClockEpochStartTimestamp:
+		return SysvarClockEpochStartTimestamp()
+	case constants.ExprTagSysvarClockEpoch:
+		return SysvarClockEpoch()
+	case constants.ExprTagSysvarClockLeaderScheduleEpoch:
+		return SysvarClockLeaderScheduleEpoch()
+	case constants.ExprTagSysvarClockUnixTimestamp:
+		return SysvarClockUnixTimestamp()
+	case constants.ExprTagSysvarRentMinimumBalance:
+		return SysvarRentMinimumBalance(U32(1))
 	default:
 		panic("invalid expr sample tag")
 	}

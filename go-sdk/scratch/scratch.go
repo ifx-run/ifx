@@ -288,6 +288,10 @@ func (s *FrameScratch) plan(b binding.Node, letRemaining []typed.AccountMeta) (t
 	if err != nil {
 		return typed.ScratchValue{}, err
 	}
+	return s.planWithTy(b, letRemaining, ty)
+}
+
+func (s *FrameScratch) planWithTy(b binding.Node, letRemaining []typed.AccountMeta, ty typed.IfxTy) (typed.ScratchValue, error) {
 	tag, err := typed.ValueTypeTag(ty)
 	if err != nil {
 		return typed.ScratchValue{}, err

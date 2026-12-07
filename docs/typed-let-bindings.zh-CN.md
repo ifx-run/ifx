@@ -206,7 +206,21 @@ SDK：`letBuilder.splMintMintAuthority(mint)` 等；示例 [`mint-authority-guar
 
 SDK：`letBuilder.accountProgramOwner(acc)`、`splTokenAccountOwnerIsDerived(ata)`、`upgradeableProgramDataTag(programData)` 等；测试 [`tests/lighthouse_coverage_lets.ts`](../tests/lighthouse_coverage_lets.ts)。
 
-**下一 append-only tag：`68`。**
+---
+
+## 当前 Frame 与外部 Frame — tag 68–72
+
+| Tag | 变体 | 类型 | 账户 |
+|-----|------|------|------|
+| 68 | `FrameAuthority` | Pubkey | 无 |
+| 69 | `ForeignFrameValue { account_index, value_index }` | 源 tape 类型（不在 wire 上） | remaining 中的 Frame，且不能是本指令的 `frame` |
+| 70 | `ForeignFrameGeneration` | U64 | remaining Frame |
+| 71 | `ForeignFrameIndexCount` | U16 | remaining Frame |
+| 72 | `ForeignFrameAuthority` | Pubkey | remaining Frame |
+
+`ForeignFrame*` 指向本指令的 `frame` 时失败，错误 `ForeignFrameIsSelf`（6045）。SDK 类型来自源 `ScratchValue`（`letForeignFrameValue`）或显式 `ValueType`（`plan_foreign_frame_value`）。
+
+**下一 append-only tag：`73`。**
 
 ---
 
@@ -240,6 +254,11 @@ SDK：`letBuilder.accountProgramOwner(acc)`、`splTokenAccountOwnerIsDerived(ata
 | `letConstPubkey(pk)` | `ConstPubkey` |
 | `frameGeneration()` | `FrameGeneration` |
 | `frameIndexCount()` | `FrameIndexCount` |
+| `frameAuthority()` | `FrameAuthority` |
+| `foreignFrameValue(frame, source)` | `ForeignFrameValue` |
+| `foreignFrameGeneration(frame)` | `ForeignFrameGeneration` |
+| `foreignFrameIndexCount(frame)` | `ForeignFrameIndexCount` |
+| `foreignFrameAuthority(frame)` | `ForeignFrameAuthority` |
 | `accountIsSigner(account)` | `AccountIsSigner` |
 | `accountIsWritable(account)` | `AccountIsWritable` |
 | `stakeAuthorizedStaker(stake)` | `StakeAuthorizedStaker` |
@@ -252,4 +271,4 @@ SDK：`letBuilder.accountProgramOwner(acc)`、`splTokenAccountOwnerIsDerived(ata
 
 ## 新增 opcode
 
-Tag **只增不改**。下一个空闲 id：**68**。新变体须同步 program、SDK、IDL 与本文档。
+Tag **只增不改**。下一个空闲 id：**73**。新变体须同步 program、SDK、IDL 与本文档。

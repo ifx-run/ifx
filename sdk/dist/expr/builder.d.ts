@@ -81,4 +81,25 @@ export declare const expr: {
     mulDivCeil: <T extends MulDivTy>(a: ExprInput<T>, b: ExprInput<T>, c: ExprInput<MulDivDivisor<T>>) => TypedExpr<T>;
     clamp: <T extends ArithmeticTy>(value: ExprInput<T>, lo: ExprInput<T>, hi: ExprInput<T>) => TypedExpr<T>;
     select: <T extends IfxTy>(cond: Cond, thenExpr: ExprInput<T>, elseExpr: ExprInput<T>) => TypedExpr<T>;
+    /** Current `Frame.generation`. → `u64`. */
+    frameGeneration: () => TypedExpr<"u64">;
+    /** Current `Frame.index_count`. → `u16`. */
+    frameIndexCount: () => TypedExpr<"u16">;
+    /** Current `Frame.authority`. → `pubkey`. */
+    frameAuthority: () => TypedExpr<"pubkey">;
+    /** `Clock::get()?.slot`. → `u64`. */
+    sysvarClockSlot: () => TypedExpr<"u64">;
+    /** `Clock::get()?.epoch_start_timestamp`. → `i64`. */
+    sysvarClockEpochStartTimestamp: () => TypedExpr<"i64">;
+    /** `Clock::get()?.epoch`. → `u64`. */
+    sysvarClockEpoch: () => TypedExpr<"u64">;
+    /** `Clock::get()?.leader_schedule_epoch`. → `u64`. */
+    sysvarClockLeaderScheduleEpoch: () => TypedExpr<"u64">;
+    /** `Clock::get()?.unix_timestamp`. → `i64`. */
+    sysvarClockUnixTimestamp: () => TypedExpr<"i64">;
+    /**
+     * `Rent::get()?.minimum_balance(dataLen)`. → `u64`.
+     * `dataLen` must be `u32` (the LetBinding rent opcode still takes a `u32` literal).
+     */
+    sysvarRentMinimumBalance: (dataLen: ExprInput<"u32">) => TypedExpr<"u64">;
 };

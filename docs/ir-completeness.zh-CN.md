@@ -72,12 +72,12 @@
 
 | 统计 | 数量 |
 |------|------|
-| 当前已用 | **52**（tag `0`–`51`，含 cast 族 + `ConstPubkey`） |
-| 下一 append-only tag | **52** |
+| 当前已用 | **61**（tag `0`–`60`，含 cast 族 + `ConstPubkey` + ambient frame/clock/rent） |
+| 下一 append-only tag | **61** |
 | 剩余 headroom | **~204** |
 
 即使将来加 float cast、`Reinterpret`、更多一元 helper，**远低于 100**，更不可能碰 256。  
-`LetBinding` 是 **Anchor enum（tag 亦 u8 级）**，同样 256 上限；当前 tag `0`–`67`（**68** 变体），与 `Expr` 独立计数。
+`LetBinding` 是 **Anchor enum（tag 亦 u8 级）**，同样 256 上限；当前 tag `0`–`72`（**73** 变体），与 `Expr` 独立计数。
 
 ### 3.3 Tag 布局（devnet breaking 一次重排）
 
@@ -144,7 +144,7 @@ AsU32 { operand: Box<Expr> }  // 仅 1B tag + 子树，无额外 target 字段
 | LB-3 | Mint 更多字段（freeze authority、is_initialized…） | ✅ | P1 |
 | LB-4 | Upgradeable loader / program data | ✅ tag 65–67 | R5 — [domains/upgradeable-loader.zh-CN.md](./domains/upgradeable-loader.zh-CN.md) |
 | LB-5 | **Re-read 同一 account**（tx 内前后两次 let） | ✅ 已有 | 文档化 delta 模式 |
-| LB-6 | 下一 opcode **append-only** | 规则 | 下一 tag **68** — [typed-let-bindings.zh-CN.md](./typed-let-bindings.zh-CN.md) |
+| LB-6 | 下一 opcode **append-only** | 规则 | 下一 tag **73** — [typed-let-bindings.zh-CN.md](./typed-let-bindings.zh-CN.md) |
 
 ---
 

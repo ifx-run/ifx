@@ -37,7 +37,7 @@
 ## 共同原则（Go / Rust 均适用）
 
 1. **不包装 RPC / 钱包** — 与 TS 相同：只产出 `Instruction` / 账户 meta；签名与发送由集成方负责。
-2. **Wire 与 TS 一致** — `Expr` 扁平 Borsh tag **0–51**；`LetBinding` tag **0–67**；`Cpi` 步 kind **`0/1/2`**；`ifx_patched_cpi(arm: Cpi)` / `ifx_if_else(args: IfElseArgs)` 为强类型 Anchor 参数（内层 custom wire）。勿用 Anchor TS/Rust 递归 coder 编 deep `Expr`。
+2. **Wire 与 TS 一致** — `Expr` 扁平 Borsh tag **0–60**；`LetBinding` tag **0–72**；`Cpi` 步 kind **`0/1/2`**；`ifx_patched_cpi(arm: Cpi)` / `ifx_if_else(args: IfElseArgs)` 为强类型 Anchor 参数（内层 custom wire）。勿用 Anchor TS/Rust 递归 coder 编 deep `Expr`。
 3. **Layout 与链上一致** — `plan_record_offsets`、`index_cap_for_tape_len`、packed tape `[ty:1][payload]`；链下 planner 失败应 **fail fast**（对应链上 `TapeOutOfBounds` / `IndexCapReached`）。
 4. **测试** — 字节级 golden 对齐 `tests/sdk_expr_parity.ts`、`tests/sdk_let_binding_parity.ts`、`tests/sdk_if_else_codec.ts` 等；集成测试可复用 Surfpool / `anchor test` 场景。
 5. **IDL** — 各 SDK 附带 bundled `idl/ifx.json`；生产请 pin **SDK `0.1.4`** 与目标集群 program id。
@@ -83,7 +83,7 @@ go-sdk/                 # 模块 github.com/ifx-run/ifx/go-sdk
 | 阶段 | 内容 | 验收 |
 |------|------|------|
 | **G1 — Wire** | constants、PDA、`encodeExpr` / `encodeLetArgs` / patch & if_else codec | 与 TS parity tests 字节一致 | ✅ |
-| **G2 — IR** | `expr` 构造、`LetBinding` helper、类型推断（Eval） | LetBinding 0–67 / Expr 0–51 样例 | ✅ |
+| **G2 — IR** | `expr` 构造、`LetBinding` helper、类型推断（Eval） | LetBinding 0–72 / Expr 0–60 样例 | ✅ |
 | **G3 — Planner** | `FrameScratch`、`LetBuilder`（remaining 去重）、`ix_*` | `scratch/*_test.go` | ✅ |
 | **G4 — 完整** | RawPatched + **Structured** CPI、if_else、Pubkey let、L0–L3 e2e | `integration/*_test.go`、`structuredcpi/*_test.go` | ✅ |
 | **G5 — 文档** | Go SDK README、examples 说明 | `go-sdk/README` | ✅ |

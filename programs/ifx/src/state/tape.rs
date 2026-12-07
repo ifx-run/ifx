@@ -27,6 +27,10 @@ impl FrameReader for Frame {
         Ok(self.generation)
     }
 
+    fn authority(&self) -> Result<Pubkey> {
+        Ok(self.authority)
+    }
+
     fn index_cap(&self) -> u16 {
         self.index_cap
     }

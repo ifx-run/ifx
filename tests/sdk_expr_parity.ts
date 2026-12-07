@@ -53,6 +53,24 @@ function sampleExpr(key: ExprVariantKey): Expr {
       return expr.f64(1.5);
     case "constPubkey":
       return expr.pubkey(PublicKey.default);
+    case "frameGeneration":
+      return expr.frameGeneration();
+    case "frameIndexCount":
+      return expr.frameIndexCount();
+    case "frameAuthority":
+      return expr.frameAuthority();
+    case "sysvarClockSlot":
+      return expr.sysvarClockSlot();
+    case "sysvarClockEpochStartTimestamp":
+      return expr.sysvarClockEpochStartTimestamp();
+    case "sysvarClockEpoch":
+      return expr.sysvarClockEpoch();
+    case "sysvarClockLeaderScheduleEpoch":
+      return expr.sysvarClockLeaderScheduleEpoch();
+    case "sysvarClockUnixTimestamp":
+      return expr.sysvarClockUnixTimestamp();
+    case "sysvarRentMinimumBalance":
+      return expr.sysvarRentMinimumBalance(expr.u32(1));
     case "not":
       return expr.not(BOOL);
     case "neg":
@@ -135,16 +153,16 @@ function sampleExpr(key: ExprVariantKey): Expr {
 }
 
 describe("sdk Expr wire parity", () => {
-  it("EXPR_VARIANT matches IDL enum order (tags 0..51)", () => {
+  it("EXPR_VARIANT matches IDL enum order (tags 0..60)", () => {
     const def = idl.types.find((t) => t.name === "Expr");
     expect(def?.type.kind).to.equal("enum");
     const idlKeys = def!.type.variants.map((v) => pascalToCamel(v.name));
     expect(idlKeys).to.deep.equal([...EXPR_VARIANT]);
-    expect(EXPR_VARIANT_COUNT).to.equal(52);
-    expect(EXPR_NEXT_TAG).to.equal(52);
+    expect(EXPR_VARIANT_COUNT).to.equal(61);
+    expect(EXPR_NEXT_TAG).to.equal(61);
   });
 
-  it("EXPR_TAG indices are contiguous 0..51", () => {
+  it("EXPR_TAG indices are contiguous 0..60", () => {
     for (let tag = 0; tag < EXPR_VARIANT.length; tag++) {
       const key = EXPR_VARIANT[tag];
       expect(EXPR_TAG[key]).to.equal(tag);

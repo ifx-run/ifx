@@ -5,7 +5,7 @@ exports.inferBindingTy = inferBindingTy;
 exports.remapBindingAccountIndex = remapBindingAccountIndex;
 exports.accountDataSliceBinding = accountDataSliceBinding;
 const typed_1 = require("./typed");
-/** `LetBinding` builders for `ifx_let` (wire enum tags `0`–`67`). */
+/** `LetBinding` builders for `ifx_let` (wire enum tags `0`–`72`). */
 exports.binding = {
     accountDataSlice(ty, accountIndex, offset, expectedProgramOwner) {
         return {
@@ -221,6 +221,29 @@ exports.binding = {
     upgradeableProgramProgramDataAddress(accountIndex) {
         return { upgradeableProgramProgramDataAddress: { accountIndex } };
     },
+    /** Current `Frame.authority`. No remaining account. */
+    frameAuthority() {
+        return { frameAuthority: {} };
+    },
+    /**
+     * Copy binding `valueIndex` from another Ifx Frame in `remaining`.
+     * Tape type is **not** on the wire — use {@link FrameScratch.letForeignFrameValue}.
+     */
+    foreignFrameValue(accountIndex, valueIndex) {
+        return { foreignFrameValue: { accountIndex, valueIndex } };
+    },
+    /** `remaining[accountIndex]` Frame `generation`. */
+    foreignFrameGeneration(accountIndex) {
+        return { foreignFrameGeneration: { accountIndex } };
+    },
+    /** `remaining[accountIndex]` Frame `index_count`. */
+    foreignFrameIndexCount(accountIndex) {
+        return { foreignFrameIndexCount: { accountIndex } };
+    },
+    /** `remaining[accountIndex]` Frame `authority`. */
+    foreignFrameAuthority(accountIndex) {
+        return { foreignFrameAuthority: { accountIndex } };
+    },
 };
 /** Frame tape type implied by a `LetBinding` variant. */
 function inferBindingTy(b, indexTypes) {
@@ -267,10 +290,15 @@ function inferBindingTy(b, indexTypes) {
     if ("splToken2022MintTransferFeeBasisPoints" in b) {
         return "u16";
     }
-    if ("frameGeneration" in b)
+    if ("frameGeneration" in b || "foreignFrameGeneration" in b)
         return "u64";
-    if ("frameIndexCount" in b)
+    if ("frameIndexCount" in b || "foreignFrameIndexCount" in b)
         return "u16";
+    if ("frameAuthority" in b || "foreignFrameAuthority" in b)
+        return "pubkey";
+    if ("foreignFrameValue" in b) {
+        throw new Error("foreignFrameValue type is not on the wire; plan with letForeignFrameValue(account, source)");
+    }
     if ("accountIsSigner" in b || "accountIsWritable" in b)
         return "bool";
     if ("accountExecutable" in b ||
@@ -510,6 +538,18 @@ function remapBindingAccountIndex(b, accountIndex) {
     }
     if ("upgradeableProgramProgramDataAddress" in b) {
         return exports.binding.upgradeableProgramProgramDataAddress(accountIndex);
+    }
+    if ("foreignFrameValue" in b && b.foreignFrameValue) {
+        return exports.binding.foreignFrameValue(accountIndex, b.foreignFrameValue.valueIndex);
+    }
+    if ("foreignFrameGeneration" in b) {
+        return exports.binding.foreignFrameGeneration(accountIndex);
+    }
+    if ("foreignFrameIndexCount" in b) {
+        return exports.binding.foreignFrameIndexCount(accountIndex);
+    }
+    if ("foreignFrameAuthority" in b) {
+        return exports.binding.foreignFrameAuthority(accountIndex);
     }
     return b;
 }

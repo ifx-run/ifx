@@ -155,6 +155,58 @@ export class LetIxBuilder {
     return this.push(this.scratch.plan(binding.frameIndexCount()));
   }
 
+  /** `Frame.authority` (no remaining account). */
+  frameAuthority(): ScratchValue<"pubkey"> {
+    return this.push(this.scratch.plan(binding.frameAuthority()));
+  }
+
+  /**
+   * Copy `source` from another Ifx Frame in this batch's remaining accounts.
+   * Type `T` comes from `source`, not the wire binding.
+   */
+  foreignFrameValue<T extends IfxTy>(
+    account: LetAccountInput,
+    source: ScratchValue<T>
+  ): ScratchValue<T> {
+    if (source.__ifxTy === undefined) {
+      throw new Error(
+        "foreignFrameValue requires a typed ScratchValue (plan the source with let* first)"
+      );
+    }
+    const idx = this.accountIndex(account);
+    return this.push(
+      this.scratch.planAtRemainingIndex(
+        binding.foreignFrameValue(0, source.ref.index),
+        idx,
+        source.__ifxTy
+      )
+    );
+  }
+
+  /** Foreign Frame `generation`. */
+  foreignFrameGeneration(account: LetAccountInput): ScratchValue<"u64"> {
+    const idx = this.accountIndex(account);
+    return this.push(
+      this.scratch.planAtRemainingIndex(binding.foreignFrameGeneration(0), idx)
+    );
+  }
+
+  /** Foreign Frame `index_count`. */
+  foreignFrameIndexCount(account: LetAccountInput): ScratchValue<"u16"> {
+    const idx = this.accountIndex(account);
+    return this.push(
+      this.scratch.planAtRemainingIndex(binding.foreignFrameIndexCount(0), idx)
+    );
+  }
+
+  /** Foreign Frame `authority`. */
+  foreignFrameAuthority(account: LetAccountInput): ScratchValue<"pubkey"> {
+    const idx = this.accountIndex(account);
+    return this.push(
+      this.scratch.planAtRemainingIndex(binding.foreignFrameAuthority(0), idx)
+    );
+  }
+
   accountIsSigner(account: LetAccountInput): ScratchValue<"bool"> {
     const idx = this.accountIndex(account);
     return this.push(this.scratch.plan(binding.accountIsSigner(idx)));

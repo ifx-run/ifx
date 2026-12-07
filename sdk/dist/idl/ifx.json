@@ -1591,6 +1591,46 @@
                 ]
               }
             ]
+          },
+          {
+            "name": "FrameGeneration"
+          },
+          {
+            "name": "FrameIndexCount"
+          },
+          {
+            "name": "FrameAuthority"
+          },
+          {
+            "name": "SysvarClockSlot"
+          },
+          {
+            "name": "SysvarClockEpochStartTimestamp"
+          },
+          {
+            "name": "SysvarClockEpoch"
+          },
+          {
+            "name": "SysvarClockLeaderScheduleEpoch"
+          },
+          {
+            "name": "SysvarClockUnixTimestamp"
+          },
+          {
+            "name": "SysvarRentMinimumBalance",
+            "fields": [
+              {
+                "name": "data_len",
+                "docs": [
+                  "Expression for the data length (`U32`) passed to `Rent::minimum_balance`."
+                ],
+                "type": {
+                  "defined": {
+                    "name": "Expr"
+                  }
+                }
+              }
+            ]
           }
         ]
       }
@@ -2554,6 +2594,64 @@
                 "name": "account_index",
                 "docs": [
                   "Index into post-gate `remaining_accounts`."
+                ],
+                "type": "u8"
+              }
+            ]
+          },
+          {
+            "name": "FrameAuthority"
+          },
+          {
+            "name": "ForeignFrameValue",
+            "fields": [
+              {
+                "name": "account_index",
+                "docs": [
+                  "Index into post-gate `remaining_accounts` (source Frame)."
+                ],
+                "type": "u8"
+              },
+              {
+                "name": "value_index",
+                "docs": [
+                  "Binding index on the source Frame tape."
+                ],
+                "type": "u8"
+              }
+            ]
+          },
+          {
+            "name": "ForeignFrameGeneration",
+            "fields": [
+              {
+                "name": "account_index",
+                "docs": [
+                  "Index into post-gate `remaining_accounts` (source Frame)."
+                ],
+                "type": "u8"
+              }
+            ]
+          },
+          {
+            "name": "ForeignFrameIndexCount",
+            "fields": [
+              {
+                "name": "account_index",
+                "docs": [
+                  "Index into post-gate `remaining_accounts` (source Frame)."
+                ],
+                "type": "u8"
+              }
+            ]
+          },
+          {
+            "name": "ForeignFrameAuthority",
+            "fields": [
+              {
+                "name": "account_index",
+                "docs": [
+                  "Index into post-gate `remaining_accounts` (source Frame)."
                 ],
                 "type": "u8"
               }

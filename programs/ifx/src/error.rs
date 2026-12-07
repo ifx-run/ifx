@@ -143,4 +143,7 @@ pub enum ErrorCode {
     /// `offset + ty.size()` is past the return data.
     #[msg("CPI return data is shorter than offset plus type width")]
     ReturnDataTooShort,
+    /// `ForeignFrame*` binding pointed at this instruction's own `frame` account.
+    #[msg("ForeignFrame binding must not target the current frame account")]
+    ForeignFrameIsSelf,
 }

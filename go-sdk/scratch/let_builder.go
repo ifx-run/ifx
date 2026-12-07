@@ -1,6 +1,8 @@
 package scratch
 
 import (
+	"fmt"
+
 	"github.com/gagliardetto/solana-go"
 	"github.com/ifx-run/ifx/go-sdk/binding"
 	"github.com/ifx-run/ifx/go-sdk/codec"
@@ -102,6 +104,58 @@ func (b *LetBuilder) FrameGeneration() (typed.ScratchValue, error) {
 
 func (b *LetBuilder) FrameIndexCount() (typed.ScratchValue, error) {
 	sv, err := b.scratch.LetFrameIndexCount()
+	if err != nil {
+		return typed.ScratchValue{}, err
+	}
+	return b.push(sv), nil
+}
+
+// FrameAuthority reads Frame.authority (no remaining account).
+func (b *LetBuilder) FrameAuthority() (typed.ScratchValue, error) {
+	sv, err := b.scratch.LetFrameAuthority()
+	if err != nil {
+		return typed.ScratchValue{}, err
+	}
+	return b.push(sv), nil
+}
+
+// ForeignFrameValue copies source from another Ifx Frame in this batch. Type comes from source.
+func (b *LetBuilder) ForeignFrameValue(account interface{}, source typed.ScratchValue) (typed.ScratchValue, error) {
+	if source.Ty == "" {
+		return typed.ScratchValue{}, fmt.Errorf("foreignFrameValue requires a typed source ScratchValue")
+	}
+	i := b.AccountIndex(account)
+	sv, err := b.scratch.planWithTy(binding.ForeignFrameValueAt(uint8(i), source.Index), nil, source.Ty)
+	if err != nil {
+		return typed.ScratchValue{}, err
+	}
+	return b.push(sv), nil
+}
+
+// ForeignFrameGeneration reads a foreign Frame's generation.
+func (b *LetBuilder) ForeignFrameGeneration(account interface{}) (typed.ScratchValue, error) {
+	i := b.AccountIndex(account)
+	sv, err := b.scratch.PlanAtRemainingIndex(binding.ForeignFrameGeneration(0), uint8(i))
+	if err != nil {
+		return typed.ScratchValue{}, err
+	}
+	return b.push(sv), nil
+}
+
+// ForeignFrameIndexCount reads a foreign Frame's index_count.
+func (b *LetBuilder) ForeignFrameIndexCount(account interface{}) (typed.ScratchValue, error) {
+	i := b.AccountIndex(account)
+	sv, err := b.scratch.PlanAtRemainingIndex(binding.ForeignFrameIndexCount(0), uint8(i))
+	if err != nil {
+		return typed.ScratchValue{}, err
+	}
+	return b.push(sv), nil
+}
+
+// ForeignFrameAuthority reads a foreign Frame's authority.
+func (b *LetBuilder) ForeignFrameAuthority(account interface{}) (typed.ScratchValue, error) {
+	i := b.AccountIndex(account)
+	sv, err := b.scratch.PlanAtRemainingIndex(binding.ForeignFrameAuthority(0), uint8(i))
 	if err != nil {
 		return typed.ScratchValue{}, err
 	}

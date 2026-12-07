@@ -4,7 +4,7 @@ exports.EXPR_TAG = exports.EXPR_NEXT_TAG = exports.EXPR_VARIANT_COUNT = exports.
 /**
  * Wire tag order for on-chain [`Expr`](../../programs/ifx/src/state/types.rs).
  *
- * **Must match the Rust enum declaration exactly** (tags `0`–`51`). When adding a
+ * **Must match the Rust enum declaration exactly** (tags `0`–`60`). When adding a
  * variant: append here, extend `expr` builder + `codec` switch, program match arms, IDL.
  */
 exports.EXPR_VARIANT = [
@@ -60,6 +60,15 @@ exports.EXPR_VARIANT = [
     "clamp",
     "select",
     "constPubkey",
+    "frameGeneration",
+    "frameIndexCount",
+    "frameAuthority",
+    "sysvarClockSlot",
+    "sysvarClockEpochStartTimestamp",
+    "sysvarClockEpoch",
+    "sysvarClockLeaderScheduleEpoch",
+    "sysvarClockUnixTimestamp",
+    "sysvarRentMinimumBalance",
 ];
 exports.EXPR_VARIANT_COUNT = exports.EXPR_VARIANT.length;
 /** Next append-only Expr tag (see `docs/implementation.md` §5). */

@@ -1,6 +1,6 @@
 package constants
 
-// Expr wire tags 0..51 — must match programs/ifx Expr enum and sdk/src/expr-variants.ts.
+// Expr wire tags 0..60 — must match programs/ifx Expr enum and sdk/src/expr-variants.ts.
 const (
 	ExprTagValue = iota
 	ExprTagConstBool
@@ -54,6 +54,15 @@ const (
 	ExprTagClamp
 	ExprTagSelect
 	ExprTagConstPubkey
+	ExprTagFrameGeneration
+	ExprTagFrameIndexCount
+	ExprTagFrameAuthority
+	ExprTagSysvarClockSlot
+	ExprTagSysvarClockEpochStartTimestamp
+	ExprTagSysvarClockEpoch
+	ExprTagSysvarClockLeaderScheduleEpoch
+	ExprTagSysvarClockUnixTimestamp
+	ExprTagSysvarRentMinimumBalance
 )
 
-const ExprVariantCount = 52
+const ExprVariantCount = 61

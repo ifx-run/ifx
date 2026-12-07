@@ -92,6 +92,20 @@ export declare class FrameScratch {
     letFrameGeneration(): ScratchValue<"u64">;
     /** `Frame.index_count` (bindings since last reset; no remaining account). */
     letFrameIndexCount(): ScratchValue<"u16">;
+    /** `Frame.authority` (no remaining account). */
+    letFrameAuthority(): ScratchValue<"pubkey">;
+    /**
+     * Copy `source` from another Ifx Frame.
+     * `source.ref.index` is that Frame's binding slot; `T` comes from `source`.
+     * `account` must be that Frame and must not be this instruction's `frame`.
+     */
+    letForeignFrameValue<T extends IfxTy>(account: LetAccountInput, source: ScratchValue<T>): ScratchValue<T>;
+    /** Foreign Frame `generation`. */
+    letForeignFrameGeneration(account: LetAccountInput): ScratchValue<"u64">;
+    /** Foreign Frame `index_count`. */
+    letForeignFrameIndexCount(account: LetAccountInput): ScratchValue<"u16">;
+    /** Foreign Frame `authority`. */
+    letForeignFrameAuthority(account: LetAccountInput): ScratchValue<"pubkey">;
     /** `remaining[i].is_signer` (runtime account meta). */
     letAccountIsSigner(account: LetAccountInput): ScratchValue<"bool">;
     /** `remaining[i].is_writable` (runtime account meta). */
@@ -161,9 +175,9 @@ export declare class FrameScratch {
     /** Conditional CPI arms (`ifx_if_else`). */
     ixIfElse(args: IfElseArgs, remainingAccounts?: AccountMeta[] | PublicKey[], opts?: IxOpts): TransactionInstruction;
     /** @internal */
-    plan<T extends IfxTy = IfxTy>(letBinding: LetBinding, letRemaining?: readonly AccountMeta[]): ScratchValue<T>;
+    plan<T extends IfxTy = IfxTy>(letBinding: LetBinding, letRemaining?: readonly AccountMeta[], explicitTy?: T): ScratchValue<T>;
     /** @internal Used by {@link LetIxBuilder} and SPL helpers. */
-    planAtRemainingIndex<T extends IfxTy = IfxTy>(letBinding: LetBinding, remainingAccountIndex: number): ScratchValue<T>;
+    planAtRemainingIndex<T extends IfxTy = IfxTy>(letBinding: LetBinding, remainingAccountIndex: number, explicitTy?: T): ScratchValue<T>;
     static toLetArgs(scratchValues: ScratchValue<IfxTy>[]): LetArgs;
 }
 export declare function letSplTokenAmount(scratch: FrameScratch, remainingAccountIndex: number): ScratchValue<"u64">;

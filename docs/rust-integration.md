@@ -55,7 +55,7 @@ Anchor can generate a **client layer** from `idl/ifx.json` (discriminators, acco
 | Capability | Anchor IDL client | `ifx-sdk` |
 |------------|-------------------|-----------|
 | Program id, ix shells, account types | ✅ | ✅ (via constants + ix builders) |
-| Flat **`Expr`** Borsh (tags 0–51) | ❌ — recursive Anchor coder **stack-overflows** | ✅ |
+| Flat **`Expr`** Borsh (tags 0–60) | ❌ — recursive Anchor coder **stack-overflows** | ✅ |
 | **`FrameScratch`** / tape layout / remaining dedup | ❌ | ✅ |
 | Structured / Raw CPI patch helpers | ❌ | ✅ (R3) |
 | Golden parity with TS/Go | ❌ | ✅ |
@@ -69,7 +69,7 @@ Anchor can generate a **client layer** from `idl/ifx.json` (discriminators, acco
 For almost all integrators, encode transactions with **`ifx-sdk`**, **`@ifx-run/sdk`**, or **[`go-sdk`](../go-sdk/README.md)**:
 
 - `FrameScratch` simulates tape layout (`planRecordOffsets` + `indexCapForTapeLen`)
-- `expr.*` builds flat `Expr` trees (Borsh tags 0–51)
+- `expr.*` builds flat `Expr` trees (Borsh tags 0–60)
 - `letBuilder` / `ixLet` deduplicates `remaining_accounts`
 
 Rust backends should use **`ifx-sdk`** — not path-depend on the **`ifx`** program crate for tx building. See [`rust-sdk/README.md`](../rust-sdk/README.md) and `cargo test -p ifx-sdk --test localnet`.
@@ -97,8 +97,8 @@ Anchor projects do **not** need a path dependency on the `ifx` program crate and
 
 | Type | Serialization | Notes |
 |------|---------------|-------|
-| `Expr` | **Borsh**, flat enum tags **0–51** | See [implementation.md](./implementation.md) §5 |
-| `LetBinding` | Anchor / Borsh enum tags **0–67** | See [typed-let-bindings.md](./typed-let-bindings.md) |
+| `Expr` | **Borsh**, flat enum tags **0–60** | See [implementation.md](./implementation.md) §5 |
+| `LetBinding` | Anchor / Borsh enum tags **0–72** | See [typed-let-bindings.md](./typed-let-bindings.md) |
 | `LetArgs.bindings` | `U8LenVec<LetBinding>` | u8 length prefix + elements (max 255) |
 | `Cpi` step | Wire kind **`0/1/2`** + payload | **Static** / **RawPatched** (`U16LenVec` data + patches) / **Structured** (`[2][accounts_start][accounts_len][StructuredCpiPatch Borsh…]`, no template) — [structured-cpi-patches.md](./structured-cpi-patches.md) |
 | `ifx_patched_cpi` ix data | **`Cpi`** (Anchor arg) | Wire kind **`0/1/2`** + payload — see [structured-cpi-patches.md](./structured-cpi-patches.md) |

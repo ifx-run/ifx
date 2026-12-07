@@ -25,7 +25,7 @@ Ifx **刻意** 提供两条 patch CPI 路径 — 通用编排程序二者缺一�
 
 ### 读侧：`AccountDataSlice`（同一哲学）
 
-**Typed `LetBinding`**（tag 9–67：`splTokenAmount`、Stake 字段、sysvar lets 等）是 **type-safe 读** — 链上官方 unpack / 已知 layout。
+**Typed `LetBinding`**（tag 9–72：`splTokenAmount`、Stake 字段、sysvar lets、外部 Frame 等）是 **type-safe 读** — 链上官方 unpack / 已知 layout。
 
 **`AccountDataSlice`**（tag `0`）是 **type-unsafe 读** 逃生口：构造者提供 `account_index`、`offset`、`ty`、`expected_program_owner`。Ifx 只校验 owner 一致与 `data[offset..]` 长度足够；**不** 校验 offset 对该账户类型是否正确（审计 **E05** — layout 刻意不校验）。
 
@@ -34,7 +34,7 @@ Ifx **刻意** 提供两条 patch CPI 路径 — 通用编排程序二者缺一�
 | **读**（`ifx_let`） | Typed opcode（SPL、Token-2022、Stake…） | `AccountDataSlice` |
 | **写**（CPI） | `structuredCpi` + `StructuredCpiPatch` | `rawCpi` + `rawCpiPatch` / `staticCpi` |
 
-为 `AccountDataSlice` 做「offset 白名单」等价于继续加 typed let — 正是 tag 9–67 在做的事。堵死或「半白名单」slice 会像堵 Raw CPI 一样损害通用性。
+为 `AccountDataSlice` 做「offset 白名单」等价于继续加 typed let — 正是 tag 9–72 在做的事。堵死或「半白名单」slice 会像堵 Raw CPI 一样损害通用性。
 
 见 [typed-let-bindings.zh-CN.md](./typed-let-bindings.zh-CN.md) · [design.zh-CN.md §6](./design.zh-CN.md#6-cpi-patch-与条件分支) · [structured-cpi-patches.zh-CN.md](./structured-cpi-patches.zh-CN.md)。
 

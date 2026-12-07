@@ -25,7 +25,7 @@ Ifx exposes two patched-CPI paths on purpose — both are required for a general
 
 ### Read side: `AccountDataSlice` (same philosophy)
 
-**Typed `LetBinding`** (tags 9–67: `splTokenAmount`, stake fields, sysvar lets, …) is the **type-safe read** path — on-chain official unpack / known layout.
+**Typed `LetBinding`** (tags 9–72: `splTokenAmount`, stake fields, sysvar lets, foreign Frame, …) is the **type-safe read** path — on-chain official unpack / known layout.
 
 **`AccountDataSlice`** (tag `0`) is the **type-unsafe read** escape hatch: the builder supplies `account_index`, `offset`, `ty`, and `expected_program_owner`. Ifx only checks owner equality and that `data[offset..offset+ty.size()]` fits; it does **not** validate that the offset is correct for that account kind (audit **E05** — layout unchecked by design).
 
@@ -34,7 +34,7 @@ Ifx exposes two patched-CPI paths on purpose — both are required for a general
 | **Read** (`ifx_let`) | Typed opcodes (SPL, Token-2022, Stake, …) | `AccountDataSlice` |
 | **Write** (CPI) | `structuredCpi` + `StructuredCpiPatch` | `rawCpi` + `rawCpiPatch` / `staticCpi` |
 
-Whitelisting arbitrary offsets for `AccountDataSlice` would mean adding more typed lets — which is exactly what the registry (tags 9–67) already does. Blocking or “partially whitelisting” the slice opcode would hurt generality the same way blocking Raw CPI would.
+Whitelisting arbitrary offsets for `AccountDataSlice` would mean adding more typed lets — which is exactly what the registry (tags 9–72) already does. Blocking or “partially whitelisting” the slice opcode would hurt generality the same way blocking Raw CPI would.
 
 See [typed-let-bindings.md](./typed-let-bindings.md) · [design.md §6](./design.md#6-cpi-patch--conditions) · [structured-cpi-patches.md](./structured-cpi-patches.md).
 

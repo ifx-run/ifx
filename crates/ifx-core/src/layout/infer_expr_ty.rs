@@ -91,5 +91,21 @@ pub fn infer_expr_ty<C: ExprTypeContext>(
             infer_binary_ty(ctx, then_expr, else_expr)
         }
         Expr::ConstPubkey(_) => Ok(ValueType::Pubkey),
+        Expr::FrameGeneration
+        | Expr::SysvarClockSlot
+        | Expr::SysvarClockEpoch
+        | Expr::SysvarClockLeaderScheduleEpoch => Ok(ValueType::U64),
+        Expr::SysvarRentMinimumBalance { data_len } => {
+            let t = infer_expr_ty(ctx, data_len)?;
+            if t != ValueType::U32 {
+                return Err(LayoutError::TypeMismatch);
+            }
+            Ok(ValueType::U64)
+        }
+        Expr::FrameIndexCount => Ok(ValueType::U16),
+        Expr::FrameAuthority => Ok(ValueType::Pubkey),
+        Expr::SysvarClockEpochStartTimestamp | Expr::SysvarClockUnixTimestamp => {
+            Ok(ValueType::I64)
+        }
     }
 }

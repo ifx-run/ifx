@@ -2,7 +2,7 @@ import type { Expr, LetBinding, ValueType } from "./types";
 import type { IfxTy } from "./typed";
 import { inferIfxTyFromExpr, tyForIfxTy } from "./typed";
 
-/** `LetBinding` builders for `ifx_let` (wire enum tags `0`–`67`). */
+/** `LetBinding` builders for `ifx_let` (wire enum tags `0`–`72`). */
 export const binding = {
   accountDataSlice(
     ty: ValueType,
@@ -256,6 +256,34 @@ export const binding = {
   upgradeableProgramProgramDataAddress(accountIndex: number): LetBinding {
     return { upgradeableProgramProgramDataAddress: { accountIndex } };
   },
+
+  /** Current `Frame.authority`. No remaining account. */
+  frameAuthority(): LetBinding {
+    return { frameAuthority: {} };
+  },
+
+  /**
+   * Copy binding `valueIndex` from another Ifx Frame in `remaining`.
+   * Tape type is **not** on the wire — use {@link FrameScratch.letForeignFrameValue}.
+   */
+  foreignFrameValue(accountIndex: number, valueIndex: number): LetBinding {
+    return { foreignFrameValue: { accountIndex, valueIndex } };
+  },
+
+  /** `remaining[accountIndex]` Frame `generation`. */
+  foreignFrameGeneration(accountIndex: number): LetBinding {
+    return { foreignFrameGeneration: { accountIndex } };
+  },
+
+  /** `remaining[accountIndex]` Frame `index_count`. */
+  foreignFrameIndexCount(accountIndex: number): LetBinding {
+    return { foreignFrameIndexCount: { accountIndex } };
+  },
+
+  /** `remaining[accountIndex]` Frame `authority`. */
+  foreignFrameAuthority(accountIndex: number): LetBinding {
+    return { foreignFrameAuthority: { accountIndex } };
+  },
 };
 
 /** Frame tape type implied by a `LetBinding` variant. */
@@ -311,8 +339,14 @@ export function inferBindingTy(
   if ("splToken2022MintTransferFeeBasisPoints" in b) {
     return "u16";
   }
-  if ("frameGeneration" in b) return "u64";
-  if ("frameIndexCount" in b) return "u16";
+  if ("frameGeneration" in b || "foreignFrameGeneration" in b) return "u64";
+  if ("frameIndexCount" in b || "foreignFrameIndexCount" in b) return "u16";
+  if ("frameAuthority" in b || "foreignFrameAuthority" in b) return "pubkey";
+  if ("foreignFrameValue" in b) {
+    throw new Error(
+      "foreignFrameValue type is not on the wire; plan with letForeignFrameValue(account, source)"
+    );
+  }
   if ("accountIsSigner" in b || "accountIsWritable" in b) return "bool";
   if (
     "accountExecutable" in b ||
@@ -568,6 +602,21 @@ export function remapBindingAccountIndex(
   }
   if ("upgradeableProgramProgramDataAddress" in b) {
     return binding.upgradeableProgramProgramDataAddress(accountIndex);
+  }
+  if ("foreignFrameValue" in b && b.foreignFrameValue) {
+    return binding.foreignFrameValue(
+      accountIndex,
+      b.foreignFrameValue.valueIndex
+    );
+  }
+  if ("foreignFrameGeneration" in b) {
+    return binding.foreignFrameGeneration(accountIndex);
+  }
+  if ("foreignFrameIndexCount" in b) {
+    return binding.foreignFrameIndexCount(accountIndex);
+  }
+  if ("foreignFrameAuthority" in b) {
+    return binding.foreignFrameAuthority(accountIndex);
   }
   return b;
 }

@@ -184,6 +184,29 @@ exports.expr = {
             },
         });
     },
+    /** Current `Frame.generation`. → `u64`. */
+    frameGeneration: () => (0, typed_1.taggedExpr)("u64", { frameGeneration: {} }),
+    /** Current `Frame.index_count`. → `u16`. */
+    frameIndexCount: () => (0, typed_1.taggedExpr)("u16", { frameIndexCount: {} }),
+    /** Current `Frame.authority`. → `pubkey`. */
+    frameAuthority: () => (0, typed_1.taggedExpr)("pubkey", { frameAuthority: {} }),
+    /** `Clock::get()?.slot`. → `u64`. */
+    sysvarClockSlot: () => (0, typed_1.taggedExpr)("u64", { sysvarClockSlot: {} }),
+    /** `Clock::get()?.epoch_start_timestamp`. → `i64`. */
+    sysvarClockEpochStartTimestamp: () => (0, typed_1.taggedExpr)("i64", { sysvarClockEpochStartTimestamp: {} }),
+    /** `Clock::get()?.epoch`. → `u64`. */
+    sysvarClockEpoch: () => (0, typed_1.taggedExpr)("u64", { sysvarClockEpoch: {} }),
+    /** `Clock::get()?.leader_schedule_epoch`. → `u64`. */
+    sysvarClockLeaderScheduleEpoch: () => (0, typed_1.taggedExpr)("u64", { sysvarClockLeaderScheduleEpoch: {} }),
+    /** `Clock::get()?.unix_timestamp`. → `i64`. */
+    sysvarClockUnixTimestamp: () => (0, typed_1.taggedExpr)("i64", { sysvarClockUnixTimestamp: {} }),
+    /**
+     * `Rent::get()?.minimum_balance(dataLen)`. → `u64`.
+     * `dataLen` must be `u32` (the LetBinding rent opcode still takes a `u32` literal).
+     */
+    sysvarRentMinimumBalance: (dataLen) => (0, typed_1.taggedExpr)("u64", {
+        sysvarRentMinimumBalance: { dataLen: toOperand(dataLen) },
+    }),
 };
 function ifxTyFromScratch(s) {
     return (s.__ifxTy ?? (0, binding_1.inferBindingTy)(s.binding));

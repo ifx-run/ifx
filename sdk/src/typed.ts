@@ -182,6 +182,39 @@ export function inferIfxTyFromExpr(
   if ("constF32" in node) return "f32";
   if ("constF64" in node) return "f64";
   if ("constPubkey" in node) return "pubkey";
+  if (
+    "frameGeneration" in node ||
+    "sysvarClockSlot" in node ||
+    "sysvarClockEpoch" in node ||
+    "sysvarClockLeaderScheduleEpoch" in node
+  ) {
+    return "u64";
+  }
+  if ("frameIndexCount" in node) return "u16";
+  if ("frameAuthority" in node) return "pubkey";
+  if (
+    "sysvarClockEpochStartTimestamp" in node ||
+    "sysvarClockUnixTimestamp" in node
+  ) {
+    return "i64";
+  }
+  if ("sysvarRentMinimumBalance" in node) {
+    const inner = node.sysvarRentMinimumBalance as {
+      dataLen?: Expr;
+      data_len?: Expr;
+    };
+    const dataLen = inner.dataLen ?? inner.data_len;
+    if (!dataLen) {
+      throw new Error("sysvarRentMinimumBalance missing dataLen");
+    }
+    const dataTy = inferIfxTyFromExpr(dataLen, indexTypes);
+    if (dataTy !== "u32") {
+      throw new Error(
+        `sysvarRentMinimumBalance dataLen must be u32, got ${dataTy}`
+      );
+    }
+    return "u64";
+  }
   if ("value" in node) {
     const idx = (node.value as { value: { index: number } }).value.index;
     const ty = indexTypes?.get(idx);
@@ -290,6 +323,15 @@ export function isExprLike(v: unknown): v is Expr {
     "mulDivCeil",
     "clamp",
     "select",
+    "frameGeneration",
+    "frameIndexCount",
+    "frameAuthority",
+    "sysvarClockSlot",
+    "sysvarClockEpochStartTimestamp",
+    "sysvarClockEpoch",
+    "sysvarClockLeaderScheduleEpoch",
+    "sysvarClockUnixTimestamp",
+    "sysvarRentMinimumBalance",
   ];
   return keys.some((k) => k in (v as object));
 }

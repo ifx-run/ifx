@@ -1,6 +1,8 @@
 package scratch
 
 import (
+	"fmt"
+
 	"github.com/ifx-run/ifx/go-sdk/binding"
 	"github.com/ifx-run/ifx/go-sdk/constants"
 	"github.com/ifx-run/ifx/go-sdk/typed"
@@ -96,4 +98,34 @@ func (s *FrameScratch) LetFrameGeneration() (typed.ScratchValue, error) {
 
 func (s *FrameScratch) LetFrameIndexCount() (typed.ScratchValue, error) {
 	return s.plan(binding.FrameIndexCount(), nil)
+}
+
+// LetFrameAuthority reads Frame.authority (no remaining account).
+func (s *FrameScratch) LetFrameAuthority() (typed.ScratchValue, error) {
+	return s.plan(binding.FrameAuthority(), nil)
+}
+
+// LetForeignFrameValue copies source from another Ifx Frame. Type comes from source, not the wire.
+// account must be that Frame and must not be this instruction's frame.
+func (s *FrameScratch) LetForeignFrameValue(account interface{}, source typed.ScratchValue) (typed.ScratchValue, error) {
+	if source.Ty == "" {
+		return typed.ScratchValue{}, fmt.Errorf("foreignFrameValue requires a typed source ScratchValue")
+	}
+	meta := toLetMeta(account)
+	return s.planWithTy(binding.ForeignFrameValueAt(0, source.Index), []typed.AccountMeta{meta}, source.Ty)
+}
+
+// LetForeignFrameGeneration reads a foreign Frame's generation.
+func (s *FrameScratch) LetForeignFrameGeneration(account interface{}) (typed.ScratchValue, error) {
+	return s.letOneAccount(constants.LetTagForeignFrameGeneration, account)
+}
+
+// LetForeignFrameIndexCount reads a foreign Frame's index_count.
+func (s *FrameScratch) LetForeignFrameIndexCount(account interface{}) (typed.ScratchValue, error) {
+	return s.letOneAccount(constants.LetTagForeignFrameIndexCount, account)
+}
+
+// LetForeignFrameAuthority reads a foreign Frame's authority.
+func (s *FrameScratch) LetForeignFrameAuthority(account interface{}) (typed.ScratchValue, error) {
+	return s.letOneAccount(constants.LetTagForeignFrameAuthority, account)
 }

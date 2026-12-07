@@ -125,6 +125,51 @@ impl<'a> LetBuilder<'a> {
         Ok(self.push(sv))
     }
 
+    pub fn frame_authority(&mut self) -> Result<ScratchValue, ScratchError> {
+        let sv = self.scratch.let_frame_authority()?;
+        Ok(self.push(sv))
+    }
+
+    /// Copy `value_index` from another Ifx Frame. `ty` is the source tape type.
+    pub fn foreign_frame_value(
+        &mut self,
+        account: Pubkey,
+        value_index: u8,
+        ty: ValueType,
+    ) -> Result<ScratchValue, ScratchError> {
+        let idx = self.account_index(account);
+        let sv = self.scratch.plan_typed(
+            LetBinding::ForeignFrameValue {
+                account_index: idx,
+                value_index,
+            },
+            &[],
+            ty,
+        )?;
+        Ok(self.push(sv))
+    }
+
+    pub fn foreign_frame_generation(&mut self, account: Pubkey) -> Result<ScratchValue, ScratchError> {
+        self.plan_at(
+            LetBinding::ForeignFrameGeneration { account_index: 0 },
+            account,
+        )
+    }
+
+    pub fn foreign_frame_index_count(&mut self, account: Pubkey) -> Result<ScratchValue, ScratchError> {
+        self.plan_at(
+            LetBinding::ForeignFrameIndexCount { account_index: 0 },
+            account,
+        )
+    }
+
+    pub fn foreign_frame_authority(&mut self, account: Pubkey) -> Result<ScratchValue, ScratchError> {
+        self.plan_at(
+            LetBinding::ForeignFrameAuthority { account_index: 0 },
+            account,
+        )
+    }
+
     pub fn let_account_data_slice(
         &mut self,
         account: Pubkey,

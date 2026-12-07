@@ -248,6 +248,15 @@ impl FrameScratch {
         let_remaining: &[AccountMeta],
     ) -> Result<ScratchValue, ScratchError> {
         let ty = infer_binding_ty(&binding, &self.index_types)?;
+        self.plan_typed(binding, let_remaining, ty)
+    }
+
+    pub(crate) fn plan_typed(
+        &mut self,
+        binding: LetBinding,
+        let_remaining: &[AccountMeta],
+        ty: ValueType,
+    ) -> Result<ScratchValue, ScratchError> {
         let binding_index = self.next_index;
         if let Some(cap) = self.index_cap {
             if binding_index as u16 >= cap {

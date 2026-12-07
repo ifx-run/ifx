@@ -1,4 +1,4 @@
-//! `ifx_let` binding variants (Anchor wire tags `0`–`67`).
+//! `ifx_let` binding variants (Anchor wire tags `0`–`72`).
 
 use anchor_lang::prelude::*;
 
@@ -7,7 +7,7 @@ use super::value_type::ValueType;
 
 /// One `ifx_let` binding: wire tag selects variant; Frame `ty` is implied (or explicit for slices/eval).
 ///
-/// Variant order matches opcode tags `0`–`67` (see `docs/typed-let-bindings.md`).
+/// Variant order matches opcode tags `0`–`72` (see `docs/typed-let-bindings.md`).
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug)]
 pub enum LetBinding {
     /// Owner-checked raw slice of `account.data[offset..]` (caller supplies `ty`; no layout unpack).
@@ -341,6 +341,32 @@ pub enum LetBinding {
         /// Index into post-gate `remaining_accounts`.
         account_index: u8,
     },
+    /// Current `Frame.authority`. **→ `Pubkey`.** No `remaining` account.
+    FrameAuthority,
+    /// Copy binding `value_index` from another Ifx Frame in `remaining`. **→ source tape `ty`.**
+    ///
+    /// `remaining[account_index]` must be an Ifx Frame and must not be this instruction's `frame`.
+    ForeignFrameValue {
+        /// Index into post-gate `remaining_accounts` (source Frame).
+        account_index: u8,
+        /// Binding index on the source Frame tape.
+        value_index: u8,
+    },
+    /// `remaining[i]` Frame's `generation`. **→ `U64`.**
+    ForeignFrameGeneration {
+        /// Index into post-gate `remaining_accounts` (source Frame).
+        account_index: u8,
+    },
+    /// `remaining[i]` Frame's `index_count`. **→ `U16`.**
+    ForeignFrameIndexCount {
+        /// Index into post-gate `remaining_accounts` (source Frame).
+        account_index: u8,
+    },
+    /// `remaining[i]` Frame's `authority`. **→ `Pubkey`.**
+    ForeignFrameAuthority {
+        /// Index into post-gate `remaining_accounts` (source Frame).
+        account_index: u8,
+    },
 }
 
 impl LetBinding {
@@ -395,9 +421,14 @@ impl LetBinding {
             | SplToken2022MintMintAuthority { .. }
             | SplToken2022MintFreezeAuthority { .. }
             | UpgradeableProgramDataUpgradeAuthority { .. }
-            | UpgradeableProgramProgramDataAddress { .. } => Pubkey,
-            FrameGeneration => U64,
-            FrameIndexCount => U16,
+            | UpgradeableProgramProgramDataAddress { .. }
+            | FrameAuthority
+            | ForeignFrameAuthority { .. } => Pubkey,
+            FrameGeneration | ForeignFrameGeneration { .. } => U64,
+            FrameIndexCount | ForeignFrameIndexCount { .. } => U16,
+            ForeignFrameValue { .. } => {
+                panic!("ForeignFrameValue type requires reading the source Frame tape")
+            }
             AccountIsSigner { .. }
             | AccountIsWritable { .. }
             | AccountExecutable { .. }

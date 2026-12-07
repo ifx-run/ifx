@@ -76,7 +76,7 @@
 | 术语 | 含义 | 为何这样命名 |
 |------|------|--------------|
 | **`Value`** | `{ index: u8 }` | 指向前序 binding 的**最小引用** — 不含字节本身。 |
-| **`Expr`** | 扁平 Borsh enum（tag 0–51） | **表达式**树：字面量、运算、**`Value { index }`**、比较。用 **Borsh** 编码，不用 Anchor 递归 coder。 |
+| **`Expr`** | 扁平 Borsh enum（tag 0–60） | **表达式**树：字面量、运算、**`Value { index }`**、比较。用 **Borsh** 编码，不用 Anchor 递归 coder。 |
 | **`LetBinding`** | **`ifx_let`** 中的一次加载或计算 | **Binding** = 产生一条新 tape record（账户读、sysvar、SPL 字段或 **`Eval`**）。 |
 | **`Eval`** | 带嵌套 **`Expr`** 的 `LetBinding` 变体 | **Evaluate**：对更早的 index 求值，结果 append 到 tape。 |
 | **`Cond`**（SDK） | `TypedExpr<"bool">` 或 `ScratchValue<"bool">` | assert / if_else 的条件类型别名；链上无单独类型。 |

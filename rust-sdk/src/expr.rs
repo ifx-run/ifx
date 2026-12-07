@@ -166,3 +166,50 @@ pub fn select(cond: Expr, then_expr: Expr, else_expr: Expr) -> Expr {
         else_expr: Box::new(else_expr),
     }
 }
+
+/// Current `Frame.generation`. → `U64`.
+pub fn frame_generation() -> Expr {
+    Expr::FrameGeneration
+}
+
+/// Current `Frame.index_count`. → `U16`.
+pub fn frame_index_count() -> Expr {
+    Expr::FrameIndexCount
+}
+
+/// Current `Frame.authority`. → `Pubkey`.
+pub fn frame_authority() -> Expr {
+    Expr::FrameAuthority
+}
+
+/// `Clock::get()?.slot`. → `U64`.
+pub fn sysvar_clock_slot() -> Expr {
+    Expr::SysvarClockSlot
+}
+
+/// `Clock::get()?.epoch_start_timestamp`. → `I64`.
+pub fn sysvar_clock_epoch_start_timestamp() -> Expr {
+    Expr::SysvarClockEpochStartTimestamp
+}
+
+/// `Clock::get()?.epoch`. → `U64`.
+pub fn sysvar_clock_epoch() -> Expr {
+    Expr::SysvarClockEpoch
+}
+
+/// `Clock::get()?.leader_schedule_epoch`. → `U64`.
+pub fn sysvar_clock_leader_schedule_epoch() -> Expr {
+    Expr::SysvarClockLeaderScheduleEpoch
+}
+
+/// `Clock::get()?.unix_timestamp`. → `I64`.
+pub fn sysvar_clock_unix_timestamp() -> Expr {
+    Expr::SysvarClockUnixTimestamp
+}
+
+/// `Rent::get()?.minimum_balance(data_len)`. → `U64`. `data_len` must be `U32`.
+pub fn sysvar_rent_minimum_balance(data_len: Expr) -> Expr {
+    Expr::SysvarRentMinimumBalance {
+        data_len: Box::new(data_len),
+    }
+}

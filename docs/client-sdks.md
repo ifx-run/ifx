@@ -37,7 +37,7 @@ Pin the same **0.1.4** revision across languages for production. Wire golden tes
 ## Shared principles (Go & Rust)
 
 1. **No RPC / wallet wrapper** — emit instructions and account metas only (same as TS).
-2. **Wire matches TS** — flat `Expr` Borsh tags **0–51**; `LetBinding` tags **0–67**; `Cpi` step kind **`0/1/2`**; `ifx_patched_cpi(arm: Cpi)` / `ifx_if_else(args: IfElseArgs)` use typed Anchor args (custom wire inside). Do not use Anchor’s recursive coders for deep `Expr`.
+2. **Wire matches TS** — flat `Expr` Borsh tags **0–60**; `LetBinding` tags **0–72**; `Cpi` step kind **`0/1/2`**; `ifx_patched_cpi(arm: Cpi)` / `ifx_if_else(args: IfElseArgs)` use typed Anchor args (custom wire inside). Do not use Anchor’s recursive coders for deep `Expr`.
 3. **Layout matches on-chain** — `plan_record_offsets`, `index_cap_for_tape_len`, packed tape `[ty:1][payload]`; off-chain planner should fail fast before submit.
 4. **Tests** — byte-level golden parity with `tests/sdk_expr_parity.ts`, `tests/sdk_let_binding_parity.ts`, `tests/sdk_if_else_codec.ts`, etc.
 5. **IDL** — ship bundled `idl/ifx.json`; pin **SDK `0.1.4`** and program id for your cluster.
@@ -82,7 +82,7 @@ go-sdk/                 # module github.com/ifx-run/ifx/go-sdk
 | Phase | Scope | Done when |
 |-------|--------|-----------|
 | **G1 — Wire** | constants, PDA, `encodeExpr` / `encodeLetArgs` / patch & if_else codec | bytes match TS parity tests | ✅ |
-| **G2 — IR** | `expr` builders, `LetBinding` helpers, Eval type infer | LetBinding 0–67 / Expr 0–51 samples | ✅ |
+| **G2 — IR** | `expr` builders, `LetBinding` helpers, Eval type infer | LetBinding 0–72 / Expr 0–60 samples | ✅ |
 | **G3 — Planner** | `FrameScratch`, `LetBuilder` (remaining dedup), `ix_*` | `scratch/*_test.go` | ✅ |
 | **G4 — Complete** | RawPatched + **Structured** CPI, if_else, Pubkey lets, L0–L3 e2e | `integration/*_test.go`, `structuredcpi/*_test.go` | ✅ |
 | **G5 — Docs** | Go SDK README, examples index | `go-sdk/README` | ✅ |

@@ -114,7 +114,7 @@ pub struct Value { pub index: u8 }  // binding index（0 起 append 顺序）
 
 ## 5. 表达式（`Expr`）
 
-扁平 enum：每个运算符一个 Borsh tag（**`0`–`51`**；`ConstPubkey` = 51；cast 族 18–28）。详见 `sdk/src/expr-variants.ts` 与英文 [implementation.md](./implementation.md) §5。
+扁平 enum：每个运算符一个 Borsh tag（**`0`–`60`**；`ConstPubkey` = 51；cast 族 18–28；ambient `FrameGeneration`…`SysvarRentMinimumBalance` 为 52–60）。下一 append-only tag：**61**。详见 `sdk/src/expr-variants.ts` 与英文 [implementation.md](./implementation.md) §5。`Expr::SysvarRentMinimumBalance.data_len` 是必须为 **`U32`** 的 `Expr`；`LetBinding::SysvarRentMinimumBalance` 仍是 wire `u32` 字面量。
 
 **结算辅助：** `IsZero`、`NonZero`、`AsU64`/`AsU128`、`SaturatingSub`、`And`/`Or`、`MulDivFloor`/`Ceil`、`Clamp`、`Select`、`DivFloor`/`Ceil`、`BpsMulFloor`/`Ceil`。
 

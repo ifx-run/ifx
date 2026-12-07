@@ -51,6 +51,7 @@ Anchor maps each [`ErrorCode`](../programs/ifx/src/error.rs) variant to **`6000 
 | 6042 | `ReturnDataMissing` | CPI return data is missing | Callee did not `set_return_data` |
 | 6043 | `ReturnDataProgramMismatch` | Return data program id does not match the invoked program | An inner CPI overwrote `get_return_data` |
 | 6044 | `ReturnDataTooShort` | Return data is shorter than offset plus type width | `offset + ty.size()` past the blob |
+| 6045 | `ForeignFrameIsSelf` | ForeignFrame binding must not target the current frame account | `ForeignFrame*` remaining account is this instruction's `frame` |
 
 ### Frame append: two independent limits
 

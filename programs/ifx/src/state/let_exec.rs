@@ -4,7 +4,7 @@ use crate::{
     error::ErrorCode,
     state::layout_map::map_layout_err,
     state::types::{Expr, ValueType},
-    state::value_codec::{decode_bool, encode_typed, TypedValue, ValueBytes},
+    state::value_codec::{decode_bool, decode_typed, encode_typed, TypedValue, ValueBytes},
     state::value_ops::{
         apply_and, apply_arith, apply_bps_mul_ceil, apply_bps_mul_floor, apply_cast, apply_clamp,
         apply_compare, apply_div_ceil, apply_div_floor, apply_is_zero, apply_mul_div_ceil,
@@ -165,6 +165,56 @@ pub fn eval_expr(frame: &impl FrameReader, dst_ty: ValueType, expr: &Expr) -> Re
             }
         }
         Expr::ConstPubkey(v) => encode_typed(dst_ty, TypedValue::Pubkey(*v)),
+        Expr::FrameGeneration => {
+            require!(dst_ty == ValueType::U64, ErrorCode::ExprTypeMismatch);
+            encode_typed(dst_ty, TypedValue::U64(frame.generation()?))
+        }
+        Expr::FrameIndexCount => {
+            require!(dst_ty == ValueType::U16, ErrorCode::ExprTypeMismatch);
+            encode_typed(dst_ty, TypedValue::U16(frame.index_count()?))
+        }
+        Expr::FrameAuthority => {
+            require!(dst_ty == ValueType::Pubkey, ErrorCode::ExprTypeMismatch);
+            encode_typed(dst_ty, TypedValue::Pubkey(frame.authority()?.to_bytes()))
+        }
+        Expr::SysvarClockSlot => {
+            require!(dst_ty == ValueType::U64, ErrorCode::ExprTypeMismatch);
+            encode_typed(dst_ty, TypedValue::U64(Clock::get()?.slot))
+        }
+        Expr::SysvarClockEpochStartTimestamp => {
+            require!(dst_ty == ValueType::I64, ErrorCode::ExprTypeMismatch);
+            encode_typed(
+                dst_ty,
+                TypedValue::I64(Clock::get()?.epoch_start_timestamp),
+            )
+        }
+        Expr::SysvarClockEpoch => {
+            require!(dst_ty == ValueType::U64, ErrorCode::ExprTypeMismatch);
+            encode_typed(dst_ty, TypedValue::U64(Clock::get()?.epoch))
+        }
+        Expr::SysvarClockLeaderScheduleEpoch => {
+            require!(dst_ty == ValueType::U64, ErrorCode::ExprTypeMismatch);
+            encode_typed(
+                dst_ty,
+                TypedValue::U64(Clock::get()?.leader_schedule_epoch),
+            )
+        }
+        Expr::SysvarClockUnixTimestamp => {
+            require!(dst_ty == ValueType::I64, ErrorCode::ExprTypeMismatch);
+            encode_typed(dst_ty, TypedValue::I64(Clock::get()?.unix_timestamp))
+        }
+        Expr::SysvarRentMinimumBalance { data_len } => {
+            require!(dst_ty == ValueType::U64, ErrorCode::ExprTypeMismatch);
+            let len_ty = infer_expr_ty(frame, data_len)?;
+            require!(len_ty == ValueType::U32, ErrorCode::ExprTypeMismatch);
+            let len_bytes = eval_expr(frame, ValueType::U32, data_len)?;
+            let data_len = match decode_typed(ValueType::U32, &len_bytes)? {
+                TypedValue::U32(v) => v as usize,
+                _ => return err!(ErrorCode::ExprTypeMismatch),
+            };
+            let min = Rent::get()?.minimum_balance(data_len);
+            encode_typed(dst_ty, TypedValue::U64(min))
+        }
     }
 }
 

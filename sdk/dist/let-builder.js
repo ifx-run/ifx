@@ -98,6 +98,36 @@ class LetIxBuilder {
     frameIndexCount() {
         return this.push(this.scratch.plan(binding_1.binding.frameIndexCount()));
     }
+    /** `Frame.authority` (no remaining account). */
+    frameAuthority() {
+        return this.push(this.scratch.plan(binding_1.binding.frameAuthority()));
+    }
+    /**
+     * Copy `source` from another Ifx Frame in this batch's remaining accounts.
+     * Type `T` comes from `source`, not the wire binding.
+     */
+    foreignFrameValue(account, source) {
+        if (source.__ifxTy === undefined) {
+            throw new Error("foreignFrameValue requires a typed ScratchValue (plan the source with let* first)");
+        }
+        const idx = this.accountIndex(account);
+        return this.push(this.scratch.planAtRemainingIndex(binding_1.binding.foreignFrameValue(0, source.ref.index), idx, source.__ifxTy));
+    }
+    /** Foreign Frame `generation`. */
+    foreignFrameGeneration(account) {
+        const idx = this.accountIndex(account);
+        return this.push(this.scratch.planAtRemainingIndex(binding_1.binding.foreignFrameGeneration(0), idx));
+    }
+    /** Foreign Frame `index_count`. */
+    foreignFrameIndexCount(account) {
+        const idx = this.accountIndex(account);
+        return this.push(this.scratch.planAtRemainingIndex(binding_1.binding.foreignFrameIndexCount(0), idx));
+    }
+    /** Foreign Frame `authority`. */
+    foreignFrameAuthority(account) {
+        const idx = this.accountIndex(account);
+        return this.push(this.scratch.planAtRemainingIndex(binding_1.binding.foreignFrameAuthority(0), idx));
+    }
     accountIsSigner(account) {
         const idx = this.accountIndex(account);
         return this.push(this.scratch.plan(binding_1.binding.accountIsSigner(idx)));

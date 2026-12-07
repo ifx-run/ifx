@@ -8,7 +8,7 @@ import (
 	"github.com/ifx-run/ifx/go-sdk/wire"
 )
 
-// EncodeExpr serializes an Expr tree (flat Borsh tags 0..42).
+// EncodeExpr serializes an Expr tree (flat Borsh tags 0..60).
 func EncodeExpr(n expr.Node) ([]byte, error) {
 	switch v := n.(type) {
 	case expr.ValueRef:
@@ -53,6 +53,14 @@ func EncodeExpr(n expr.Node) ([]byte, error) {
 		return wire.AppendF64LE([]byte{constants.ExprTagConstF64}, float64(v)), nil
 	case expr.ConstPubkey:
 		return append([]byte{constants.ExprTagConstPubkey}, v.Bytes[:]...), nil
+	case expr.Leaf:
+		return []byte{v.Tag}, nil
+	case expr.RentMinimumBalance:
+		inner, err := EncodeExpr(v.DataLen)
+		if err != nil {
+			return nil, err
+		}
+		return append([]byte{constants.ExprTagSysvarRentMinimumBalance}, inner...), nil
 	case expr.Unary:
 		return encodeUnary(v.Tag, v.Operand)
 	case expr.Binary:

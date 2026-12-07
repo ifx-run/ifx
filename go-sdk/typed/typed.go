@@ -99,6 +99,8 @@ func InferBindingTy(b binding.Node, indexTypes map[uint8]IfxTy) (IfxTy, error) {
 		return TyU64, nil
 	case binding.Empty:
 		return inferEmptyTy(v.Tag)
+	case binding.ForeignFrameValue:
+		return "", fmt.Errorf("foreignFrameValue type is not on the wire; pass the source ScratchValue type to LetForeignFrameValue")
 	default:
 		return "", fmt.Errorf("unknown LetBinding %T", b)
 	}
@@ -172,8 +174,33 @@ func inferAccountIndexTy(tag uint8) (IfxTy, error) {
 	case constants.LetTagSplMintIsInitialized,
 		constants.LetTagSplToken2022MintIsInitialized:
 		return TyBool, nil
+	case constants.LetTagForeignFrameGeneration:
+		return TyU64, nil
+	case constants.LetTagForeignFrameIndexCount:
+		return TyU16, nil
+	case constants.LetTagForeignFrameAuthority:
+		return TyPubkey, nil
 	default:
 		return "", fmt.Errorf("unknown account binding tag %d", tag)
+	}
+}
+
+func inferLeafExprTy(tag uint8) (IfxTy, error) {
+	switch tag {
+	case constants.ExprTagFrameGeneration,
+		constants.ExprTagSysvarClockSlot,
+		constants.ExprTagSysvarClockEpoch,
+		constants.ExprTagSysvarClockLeaderScheduleEpoch:
+		return TyU64, nil
+	case constants.ExprTagFrameIndexCount:
+		return TyU16, nil
+	case constants.ExprTagFrameAuthority:
+		return TyPubkey, nil
+	case constants.ExprTagSysvarClockEpochStartTimestamp,
+		constants.ExprTagSysvarClockUnixTimestamp:
+		return TyI64, nil
+	default:
+		return "", fmt.Errorf("unknown leaf expr tag %d", tag)
 	}
 }
 
@@ -191,6 +218,8 @@ func inferEmptyTy(tag uint8) (IfxTy, error) {
 		return TyU64, nil
 	case constants.LetTagFrameIndexCount:
 		return TyU16, nil
+	case constants.LetTagFrameAuthority:
+		return TyPubkey, nil
 	default:
 		return "", fmt.Errorf("unknown sysvar binding tag %d", tag)
 	}
@@ -268,6 +297,17 @@ func InferExprTy(n expr.Node, indexTypes map[uint8]IfxTy) (IfxTy, error) {
 		return TyF64, nil
 	case expr.ConstPubkey:
 		return TyPubkey, nil
+	case expr.Leaf:
+		return inferLeafExprTy(v.Tag)
+	case expr.RentMinimumBalance:
+		dt, err := InferExprTy(v.DataLen, indexTypes)
+		if err != nil {
+			return "", err
+		}
+		if dt != TyU32 {
+			return "", fmt.Errorf("sysvarRentMinimumBalance dataLen must be u32, got %s", dt)
+		}
+		return TyU64, nil
 	case expr.Unary:
 		switch v.Tag {
 		case constants.ExprTagNot, constants.ExprTagIsZero, constants.ExprTagNonZero:

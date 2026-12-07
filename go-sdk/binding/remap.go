@@ -9,6 +9,9 @@ func RemapAccountIndex(b Node, accountIndex uint8) Node {
 	case AccountDataSlice:
 		v.AccountIndex = accountIndex
 		return v
+	case ForeignFrameValue:
+		v.AccountIndex = accountIndex
+		return v
 	default:
 		return b
 	}

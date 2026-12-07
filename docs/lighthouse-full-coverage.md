@@ -21,4 +21,4 @@ See the Chinese doc for the full tag table, stake state encoding, and acceptance
 | 60–64 | Stake: state, custodian, rent reserve, credits, flags |
 | 65–67 | Upgradeable loader typed unpack |
 
-**Next append-only tag after R5:** **68**.
+**Next append-only tag after R5:** **73** (tags 68–72 are ambient frame / foreign Frame).

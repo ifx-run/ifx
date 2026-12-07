@@ -155,6 +155,16 @@ function sampleBinding(key: LetBindingVariantKey): LetBinding {
       return binding.upgradeableProgramDataUpgradeAuthority(0);
     case "upgradeableProgramProgramDataAddress":
       return binding.upgradeableProgramProgramDataAddress(0);
+    case "frameAuthority":
+      return binding.frameAuthority();
+    case "foreignFrameValue":
+      return binding.foreignFrameValue(0, 0);
+    case "foreignFrameGeneration":
+      return binding.foreignFrameGeneration(0);
+    case "foreignFrameIndexCount":
+      return binding.foreignFrameIndexCount(0);
+    case "foreignFrameAuthority":
+      return binding.foreignFrameAuthority(0);
     default: {
       const _exhaustive: never = key;
       throw new Error(`missing sample for ${String(_exhaustive)}`);
@@ -168,8 +178,8 @@ describe("sdk LetBinding wire parity", () => {
     expect(def?.type.kind).to.equal("enum");
     const idlKeys = def!.type.variants.map((v) => pascalToCamel(v.name));
     expect(idlKeys).to.deep.equal([...LET_BINDING_VARIANT]);
-    expect(LET_BINDING_VARIANT_COUNT).to.equal(68);
-    expect(LET_BINDING_NEXT_TAG).to.equal(68);
+    expect(LET_BINDING_VARIANT_COUNT).to.equal(73);
+    expect(LET_BINDING_NEXT_TAG).to.equal(73);
   });
 
   it("binding.* exposes a builder for every wire variant key", () => {

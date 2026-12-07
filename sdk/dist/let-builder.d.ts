@@ -41,6 +41,19 @@ export declare class LetIxBuilder {
     frameGeneration(): ScratchValue<"u64">;
     /** `Frame.index_count` (bindings since last reset; no remaining account). */
     frameIndexCount(): ScratchValue<"u16">;
+    /** `Frame.authority` (no remaining account). */
+    frameAuthority(): ScratchValue<"pubkey">;
+    /**
+     * Copy `source` from another Ifx Frame in this batch's remaining accounts.
+     * Type `T` comes from `source`, not the wire binding.
+     */
+    foreignFrameValue<T extends IfxTy>(account: LetAccountInput, source: ScratchValue<T>): ScratchValue<T>;
+    /** Foreign Frame `generation`. */
+    foreignFrameGeneration(account: LetAccountInput): ScratchValue<"u64">;
+    /** Foreign Frame `index_count`. */
+    foreignFrameIndexCount(account: LetAccountInput): ScratchValue<"u16">;
+    /** Foreign Frame `authority`. */
+    foreignFrameAuthority(account: LetAccountInput): ScratchValue<"pubkey">;
     accountIsSigner(account: LetAccountInput): ScratchValue<"bool">;
     accountIsWritable(account: LetAccountInput): ScratchValue<"bool">;
     accountDataSlice<T extends IfxTy>(account: LetAccountInput, expectedOwner: LetAccountInput, ty: T, dataOffset: number): ScratchValue<T>;

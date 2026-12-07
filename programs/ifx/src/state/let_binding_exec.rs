@@ -567,8 +567,65 @@ fn eval_binding<'info>(
             let state = ensure_token2022_default_account_state(remaining, cache, *account_index)?;
             encode_typed(ValueType::U8, TypedValue::U8(state))?
         }
+        LetBinding::FrameAuthority => {
+            encode_typed(
+                ValueType::Pubkey,
+                TypedValue::Pubkey(frame.authority()?.to_bytes()),
+            )?
+        }
+        LetBinding::ForeignFrameValue {
+            account_index,
+            value_index,
+        } => {
+            let (ty, payload) =
+                load_foreign_frame_value(remaining, *account_index, *value_index, frame_key)?;
+            return Ok((ty, payload));
+        }
+        LetBinding::ForeignFrameGeneration { account_index } => {
+            let gen = with_foreign_frame(remaining, *account_index, frame_key, |src| {
+                src.generation()
+            })?;
+            encode_typed(ValueType::U64, TypedValue::U64(gen))?
+        }
+        LetBinding::ForeignFrameIndexCount { account_index } => {
+            let count = with_foreign_frame(remaining, *account_index, frame_key, |src| {
+                src.index_count()
+            })?;
+            encode_typed(ValueType::U16, TypedValue::U16(count))?
+        }
+        LetBinding::ForeignFrameAuthority { account_index } => {
+            let auth = with_foreign_frame(remaining, *account_index, frame_key, |src| {
+                src.authority()
+            })?;
+            encode_typed(ValueType::Pubkey, TypedValue::Pubkey(auth.to_bytes()))?
+        }
     };
     Ok((binding.value_type(), bytes))
+}
+
+fn with_foreign_frame<'info, R>(
+    remaining: &'info [AccountInfo<'info>],
+    account_index: u8,
+    frame_key: Pubkey,
+    f: impl FnOnce(super::frame_access::FrameRef<'_>) -> Result<R>,
+) -> Result<R> {
+    let acc = get_remaining(remaining, account_index)?;
+    require!(*acc.key != frame_key, ErrorCode::ForeignFrameIsSelf);
+    let fa = FrameAccount::try_from(acc)?;
+    fa.with_read(f)
+}
+
+fn load_foreign_frame_value<'info>(
+    remaining: &'info [AccountInfo<'info>],
+    account_index: u8,
+    value_index: u8,
+    frame_key: Pubkey,
+) -> Result<(ValueType, ValueBytes)> {
+    with_foreign_frame(remaining, account_index, frame_key, |src| {
+        let ty = src.read_value_type(value_index)?;
+        let bytes = src.read_bytes(value_index, ty)?;
+        Ok((ty, bytes))
+    })
 }
 
 fn require_owner_bytes(acc: &AccountInfo<'_>, expected: &[u8; 32]) -> Result<()> {

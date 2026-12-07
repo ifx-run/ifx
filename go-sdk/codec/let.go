@@ -13,7 +13,7 @@ type LetArgs struct {
 	Bindings []binding.Node
 }
 
-// EncodeLetBinding serializes one LetBinding (wire tags 0..67).
+// EncodeLetBinding serializes one LetBinding (wire tags 0..72).
 func EncodeLetBinding(b binding.Node) ([]byte, error) {
 	switch v := b.(type) {
 	case binding.AccountDataSlice:
@@ -43,6 +43,8 @@ func EncodeLetBinding(b binding.Node) ([]byte, error) {
 		return append(buf, v.Bytes[:]...), nil
 	case binding.Empty:
 		return []byte{v.Tag}, nil
+	case binding.ForeignFrameValue:
+		return []byte{constants.LetTagForeignFrameValue, v.AccountIndex, v.ValueIndex}, nil
 	default:
 		return nil, fmt.Errorf("invalid LetBinding node %T", b)
 	}

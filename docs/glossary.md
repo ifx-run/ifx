@@ -76,7 +76,7 @@ Prefix **`ifx_`** matches the program module and keeps instruction names grep-fr
 | Term | Meaning | Why this name |
 |------|---------|---------------|
 | **`Value`** | `{ index: u8 }` | Minimal **reference** to a prior binding — not the bytes themselves. |
-| **`Expr`** | Flat Borsh enum (tags 0–51) | **Expression** tree: literals, ops, **`Value { index }`**, comparisons. Encoded with **Borsh**, not Anchor recursive coder. |
+| **`Expr`** | Flat Borsh enum (tags 0–60) | **Expression** tree: literals, ops, **`Value { index }`**, comparisons. Encoded with **Borsh**, not Anchor recursive coder. |
 | **`LetBinding`** | One load or compute in **`ifx_let`** | **Binding** = produce one new tape record (account read, sysvar, SPL field, or **`Eval`**). |
 | **`Eval`** | `LetBinding` variant with nested **`Expr`** | **Evaluate** expression over earlier indices, append result to tape. |
 | **`Cond`** (SDK) | `TypedExpr<"bool">` or `ScratchValue<"bool">` | Condition type alias for assert / if_else — not a separate on-chain type. |

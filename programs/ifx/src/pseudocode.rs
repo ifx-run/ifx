@@ -278,6 +278,19 @@ fn fmt_expr(buf: &mut LineBuf, expr: &Expr) -> bool {
                 && buf.push_char(b')')
         }
         Expr::ConstPubkey(_) => buf.push_str("pubkey(...)"),
+        Expr::FrameGeneration => buf.push_str("frame.generation()"),
+        Expr::FrameIndexCount => buf.push_str("frame.index_count()"),
+        Expr::FrameAuthority => buf.push_str("frame.authority()"),
+        Expr::SysvarClockSlot => buf.push_str("clock.slot()"),
+        Expr::SysvarClockEpochStartTimestamp => buf.push_str("clock.epoch_start_timestamp()"),
+        Expr::SysvarClockEpoch => buf.push_str("clock.epoch()"),
+        Expr::SysvarClockLeaderScheduleEpoch => buf.push_str("clock.leader_schedule_epoch()"),
+        Expr::SysvarClockUnixTimestamp => buf.push_str("clock.unix_timestamp()"),
+        Expr::SysvarRentMinimumBalance { data_len } => {
+            buf.push_str("rent.minimum_balance(")
+                && fmt_expr(buf, data_len)
+                && buf.push_char(b')')
+        }
     }
 }
 
@@ -426,6 +439,32 @@ fn fmt_binding_rhs(buf: &mut LineBuf, binding: &LetBinding) -> bool {
         }
         FrameGeneration => buf.push_str("frame.generation()"),
         FrameIndexCount => buf.push_str("frame.index_count()"),
+        FrameAuthority => buf.push_str("frame.authority()"),
+        ForeignFrameValue {
+            account_index,
+            value_index,
+        } => {
+            buf.push_str("foreign_frame_value(acc[")
+                && buf.push_u64(u64::from(*account_index))
+                && buf.push_str("], $")
+                && buf.push_u64(u64::from(*value_index))
+                && buf.push_str(")")
+        }
+        ForeignFrameGeneration { account_index } => {
+            buf.push_str("foreign_frame.generation(acc[")
+                && buf.push_u64(u64::from(*account_index))
+                && buf.push_str("])")
+        }
+        ForeignFrameIndexCount { account_index } => {
+            buf.push_str("foreign_frame.index_count(acc[")
+                && buf.push_u64(u64::from(*account_index))
+                && buf.push_str("])")
+        }
+        ForeignFrameAuthority { account_index } => {
+            buf.push_str("foreign_frame.authority(acc[")
+                && buf.push_u64(u64::from(*account_index))
+                && buf.push_str("])")
+        }
         AccountIsSigner { account_index } => {
             buf.push_str("is_signer(acc[")
                 && buf.push_u64(u64::from(*account_index))

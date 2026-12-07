@@ -20,7 +20,10 @@ var exprVariantKeys = []string{
 	"asU8", "asU16", "asU32", "asU64", "asU128", "asI8", "asI16", "asI32", "asI64", "asI128",
 	"add", "sub", "mul", "div", "divFloor", "divCeil", "min", "max",
 	"eq", "ne", "gt", "ge", "lt", "le", "saturatingSub", "and", "or",
-	"bpsMulFloor", "bpsMulCeil", 	"mulDivFloor", "mulDivCeil", "clamp", "select", "constPubkey",
+	"bpsMulFloor", "bpsMulCeil", "mulDivFloor", "mulDivCeil", "clamp", "select", "constPubkey",
+	"frameGeneration", "frameIndexCount", "frameAuthority",
+	"sysvarClockSlot", "sysvarClockEpochStartTimestamp", "sysvarClockEpoch",
+	"sysvarClockLeaderScheduleEpoch", "sysvarClockUnixTimestamp", "sysvarRentMinimumBalance",
 }
 
 var letBindingKeys = []string{
@@ -53,6 +56,8 @@ var letBindingKeys = []string{
 	"stakeCreditsObserved", "stakeStakeFlags",
 	"upgradeableProgramDataTag", "upgradeableProgramDataUpgradeAuthority",
 	"upgradeableProgramProgramDataAddress",
+	"frameAuthority", "foreignFrameValue", "foreignFrameGeneration",
+	"foreignFrameIndexCount", "foreignFrameAuthority",
 }
 
 type wireGolden struct {

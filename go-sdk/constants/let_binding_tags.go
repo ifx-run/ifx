@@ -1,6 +1,6 @@
 package constants
 
-// LetBinding wire tags 0..67 — must match programs/ifx and sdk/src/let-binding-variants.ts.
+// LetBinding wire tags 0..72 — must match programs/ifx and sdk/src/let-binding-variants.ts.
 const (
 	LetTagAccountDataSlice = iota
 	LetTagAccountLamports
@@ -70,9 +70,14 @@ const (
 	LetTagUpgradeableProgramDataTag
 	LetTagUpgradeableProgramDataUpgradeAuthority
 	LetTagUpgradeableProgramProgramDataAddress
+	LetTagFrameAuthority
+	LetTagForeignFrameValue
+	LetTagForeignFrameGeneration
+	LetTagForeignFrameIndexCount
+	LetTagForeignFrameAuthority
 )
 
-const LetBindingVariantCount = 68
+const LetBindingVariantCount = 73
 
 // ValueType wire tags for AccountDataSlice.ty (Borsh enum order).
 const (

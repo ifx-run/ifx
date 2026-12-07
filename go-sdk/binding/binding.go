@@ -49,6 +49,14 @@ type ConstPubkey struct {
 
 func (ConstPubkey) isLetBinding() {}
 
+// ForeignFrameValue copies value_index from another Ifx Frame. Type is not on the wire.
+type ForeignFrameValue struct {
+	AccountIndex uint8
+	ValueIndex   uint8
+}
+
+func (ForeignFrameValue) isLetBinding() {}
+
 func AccountDataSliceU64(accountIndex, offset, expectedProgramOwner uint8) Node {
 	return AccountDataSlice{
 		ValueTypeTag:         constants.ValueTypeU64,
@@ -80,6 +88,27 @@ func FrameGeneration() Node {
 
 func FrameIndexCount() Node {
 	return Empty{Tag: constants.LetTagFrameIndexCount}
+}
+
+func FrameAuthority() Node {
+	return Empty{Tag: constants.LetTagFrameAuthority}
+}
+
+// ForeignFrameValueAt copies valueIndex from the Frame at accountIndex.
+func ForeignFrameValueAt(accountIndex, valueIndex uint8) Node {
+	return ForeignFrameValue{AccountIndex: accountIndex, ValueIndex: valueIndex}
+}
+
+func ForeignFrameGeneration(accountIndex uint8) Node {
+	return AccountIndex{Tag: constants.LetTagForeignFrameGeneration, AccountIndex: accountIndex}
+}
+
+func ForeignFrameIndexCount(accountIndex uint8) Node {
+	return AccountIndex{Tag: constants.LetTagForeignFrameIndexCount, AccountIndex: accountIndex}
+}
+
+func ForeignFrameAuthority(accountIndex uint8) Node {
+	return AccountIndex{Tag: constants.LetTagForeignFrameAuthority, AccountIndex: accountIndex}
 }
 
 func AccountIsSigner(accountIndex uint8) Node {
@@ -270,7 +299,7 @@ func SplToken2022MintDefaultAccountState(accountIndex uint8) Node {
 	return AccountIndex{Tag: constants.LetTagSplToken2022MintDefaultAccountState, AccountIndex: accountIndex}
 }
 
-// Sample returns the minimal parity sample for wire tag 0..67 (tests/sdk_let_binding_parity.ts).
+// Sample returns the minimal parity sample for wire tag 0..72 (tests/sdk_let_binding_parity.ts).
 func Sample(tag int) Node {
 	switch tag {
 	case constants.LetTagAccountDataSlice:
@@ -409,6 +438,16 @@ func Sample(tag int) Node {
 		return UpgradeableProgramDataUpgradeAuthority(0)
 	case constants.LetTagUpgradeableProgramProgramDataAddress:
 		return UpgradeableProgramProgramDataAddress(0)
+	case constants.LetTagFrameAuthority:
+		return FrameAuthority()
+	case constants.LetTagForeignFrameValue:
+		return ForeignFrameValueAt(0, 0)
+	case constants.LetTagForeignFrameGeneration:
+		return ForeignFrameGeneration(0)
+	case constants.LetTagForeignFrameIndexCount:
+		return ForeignFrameIndexCount(0)
+	case constants.LetTagForeignFrameAuthority:
+		return ForeignFrameAuthority(0)
 	default:
 		panic("invalid let binding sample tag")
 	}

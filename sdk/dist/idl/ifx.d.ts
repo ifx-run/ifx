@@ -1597,6 +1597,46 @@ export type Ifx = {
                                 ];
                             }
                         ];
+                    },
+                    {
+                        "name": "frameGeneration";
+                    },
+                    {
+                        "name": "frameIndexCount";
+                    },
+                    {
+                        "name": "frameAuthority";
+                    },
+                    {
+                        "name": "sysvarClockSlot";
+                    },
+                    {
+                        "name": "sysvarClockEpochStartTimestamp";
+                    },
+                    {
+                        "name": "sysvarClockEpoch";
+                    },
+                    {
+                        "name": "sysvarClockLeaderScheduleEpoch";
+                    },
+                    {
+                        "name": "sysvarClockUnixTimestamp";
+                    },
+                    {
+                        "name": "sysvarRentMinimumBalance";
+                        "fields": [
+                            {
+                                "name": "dataLen";
+                                "docs": [
+                                    "Expression for the data length (`U32`) passed to `Rent::minimum_balance`."
+                                ];
+                                "type": {
+                                    "defined": {
+                                        "name": "expr";
+                                    };
+                                };
+                            }
+                        ];
                     }
                 ];
             };
@@ -2560,6 +2600,64 @@ export type Ifx = {
                                 "name": "accountIndex";
                                 "docs": [
                                     "Index into post-gate `remaining_accounts`."
+                                ];
+                                "type": "u8";
+                            }
+                        ];
+                    },
+                    {
+                        "name": "frameAuthority";
+                    },
+                    {
+                        "name": "foreignFrameValue";
+                        "fields": [
+                            {
+                                "name": "accountIndex";
+                                "docs": [
+                                    "Index into post-gate `remaining_accounts` (source Frame)."
+                                ];
+                                "type": "u8";
+                            },
+                            {
+                                "name": "valueIndex";
+                                "docs": [
+                                    "Binding index on the source Frame tape."
+                                ];
+                                "type": "u8";
+                            }
+                        ];
+                    },
+                    {
+                        "name": "foreignFrameGeneration";
+                        "fields": [
+                            {
+                                "name": "accountIndex";
+                                "docs": [
+                                    "Index into post-gate `remaining_accounts` (source Frame)."
+                                ];
+                                "type": "u8";
+                            }
+                        ];
+                    },
+                    {
+                        "name": "foreignFrameIndexCount";
+                        "fields": [
+                            {
+                                "name": "accountIndex";
+                                "docs": [
+                                    "Index into post-gate `remaining_accounts` (source Frame)."
+                                ];
+                                "type": "u8";
+                            }
+                        ];
+                    },
+                    {
+                        "name": "foreignFrameAuthority";
+                        "fields": [
+                            {
+                                "name": "accountIndex";
+                                "docs": [
+                                    "Index into post-gate `remaining_accounts` (source Frame)."
                                 ];
                                 "type": "u8";
                             }

@@ -51,7 +51,16 @@
     "mulDivCeil": "30050100000000000000050100000000000000050100000000000000",
     "clamp": "31050100000000000000050100000000000000050100000000000000",
     "select": "320101050100000000000000050100000000000000",
-    "constPubkey": "330000000000000000000000000000000000000000000000000000000000000000"
+    "constPubkey": "330000000000000000000000000000000000000000000000000000000000000000",
+    "frameGeneration": "34",
+    "frameIndexCount": "35",
+    "frameAuthority": "36",
+    "sysvarClockSlot": "37",
+    "sysvarClockEpochStartTimestamp": "38",
+    "sysvarClockEpoch": "39",
+    "sysvarClockLeaderScheduleEpoch": "3a",
+    "sysvarClockUnixTimestamp": "3b",
+    "sysvarRentMinimumBalance": "3c0401000000"
   },
   "letBinding": {
     "accountDataSlice": "0004000000000000",
@@ -121,6 +130,11 @@
     "stakeStakeFlags": "4000",
     "upgradeableProgramDataTag": "4100",
     "upgradeableProgramDataUpgradeAuthority": "4200",
-    "upgradeableProgramProgramDataAddress": "4300"
+    "upgradeableProgramProgramDataAddress": "4300",
+    "frameAuthority": "44",
+    "foreignFrameValue": "450000",
+    "foreignFrameGeneration": "4600",
+    "foreignFrameIndexCount": "4700",
+    "foreignFrameAuthority": "4800"
   }
 }

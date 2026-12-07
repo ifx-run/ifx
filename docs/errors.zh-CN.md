@@ -51,8 +51,9 @@ Anchor 将 [`ErrorCode`](../programs/ifx/src/error.rs) 各变体映射为 **`600
 | 6042 | `ReturnDataMissing` | CPI 没有 return data | 被调程序未 `set_return_data` |
 | 6043 | `ReturnDataProgramMismatch` | return data 的 program id 不是本次 invoke 的程序 | 内层 CPI 覆盖了 `get_return_data` |
 | 6044 | `ReturnDataTooShort` | return data 短于 offset 加类型宽度 | `offset + ty.size()` 越界 |
+| 6045 | `ForeignFrameIsSelf` | ForeignFrame 绑定不能指向当前 frame | `ForeignFrame*` 的 remaining 账户就是本指令的 `frame` |
 
-完整表至 6044。见 [frame-authority.zh-CN.md](./frame-authority.zh-CN.md) 与 [structured-cpi-patches.zh-CN.md](./structured-cpi-patches.zh-CN.md)。
+完整表至 6045。见 [frame-authority.zh-CN.md](./frame-authority.zh-CN.md) 与 [structured-cpi-patches.zh-CN.md](./structured-cpi-patches.zh-CN.md)。
 
 ### Frame append：两种独立上限
 

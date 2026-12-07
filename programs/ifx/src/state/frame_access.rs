@@ -27,6 +27,7 @@ pub struct FrameMut<'a> {
 pub trait FrameReader {
     fn index_count(&self) -> Result<u16>;
     fn generation(&self) -> Result<u64>;
+    fn authority(&self) -> Result<Pubkey>;
     fn index_cap(&self) -> u16;
     fn cursor(&self) -> Result<u32>;
     fn tape_len(&self) -> u32;
@@ -196,6 +197,10 @@ impl FrameReader for FrameRef<'_> {
         self.layout.read_generation(self.data).map_err(Error::from)
     }
 
+    fn authority(&self) -> Result<Pubkey> {
+        self.layout.read_authority(self.data).map_err(Error::from)
+    }
+
     fn index_cap(&self) -> u16 {
         self.layout.index_cap
     }
@@ -224,6 +229,10 @@ impl FrameReader for FrameMut<'_> {
 
     fn generation(&self) -> Result<u64> {
         self.as_ref().generation()
+    }
+
+    fn authority(&self) -> Result<Pubkey> {
+        self.as_ref().authority()
     }
 
     fn index_cap(&self) -> u16 {

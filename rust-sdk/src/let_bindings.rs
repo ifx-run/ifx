@@ -66,6 +66,59 @@ impl FrameScratch {
         self.plan(LetBinding::FrameIndexCount, &[])
     }
 
+    /// Current `Frame.authority` (no remaining account).
+    pub fn let_frame_authority(&mut self) -> Result<ScratchValue, ScratchError> {
+        self.plan(LetBinding::FrameAuthority, &[])
+    }
+
+    /// Copy `value_index` from another Ifx Frame. `ty` is the source tape type (not on the wire).
+    /// `account` must be that Frame and must not be this instruction's frame.
+    pub fn plan_foreign_frame_value(
+        &mut self,
+        account: Pubkey,
+        value_index: u8,
+        ty: ValueType,
+    ) -> Result<ScratchValue, ScratchError> {
+        self.plan_typed(
+            LetBinding::ForeignFrameValue {
+                account_index: 0,
+                value_index,
+            },
+            &[readonly_meta(account)],
+            ty,
+        )
+    }
+
+    pub fn let_foreign_frame_generation(
+        &mut self,
+        account: Pubkey,
+    ) -> Result<ScratchValue, ScratchError> {
+        self.plan(
+            LetBinding::ForeignFrameGeneration { account_index: 0 },
+            &[readonly_meta(account)],
+        )
+    }
+
+    pub fn let_foreign_frame_index_count(
+        &mut self,
+        account: Pubkey,
+    ) -> Result<ScratchValue, ScratchError> {
+        self.plan(
+            LetBinding::ForeignFrameIndexCount { account_index: 0 },
+            &[readonly_meta(account)],
+        )
+    }
+
+    pub fn let_foreign_frame_authority(
+        &mut self,
+        account: Pubkey,
+    ) -> Result<ScratchValue, ScratchError> {
+        self.plan(
+            LetBinding::ForeignFrameAuthority { account_index: 0 },
+            &[readonly_meta(account)],
+        )
+    }
+
     pub fn clock_slot(&mut self) -> Result<ScratchValue, ScratchError> {
         self.plan(LetBinding::SysvarClockSlot, &[])
     }

@@ -1,10 +1,10 @@
-//! Flat [`Expr`] tree — Borsh tag 0–51 (see `docs/implementation.md` §5).
+//! Flat [`Expr`] tree — Borsh tag 0–60 (see `docs/implementation.md` §5).
 
 use super::value::Value;
 
 /// Flat expression tree: one wire tag per operator (no nested `Unary`/`Binary` shells).
 ///
-/// Variant order is the Borsh discriminant (0–51). See `docs/implementation.md` §5.
+/// Variant order is the Borsh discriminant (0–60). See `docs/implementation.md` §5.
 ///
 /// Uses `borsh` derives (not `#[derive(AnchorSerialize)]`) so we can supply a
 /// non-recursive `IdlBuild` impl under `idl-build` without stack overflow.
@@ -187,6 +187,30 @@ pub enum Expr {
     },
     /// Literal. **→ `Pubkey`.**
     ConstPubkey([u8; 32]),
+    /// Current `Frame.generation`. **→ `U64`.** No tape write; no `remaining`.
+    FrameGeneration,
+    /// Current `Frame.index_count`. **→ `U16`.**
+    FrameIndexCount,
+    /// Current `Frame.authority`. **→ `Pubkey`.**
+    FrameAuthority,
+    /// `Clock::get()?.slot`. **→ `U64`.**
+    SysvarClockSlot,
+    /// `Clock::get()?.epoch_start_timestamp`. **→ `I64`.**
+    SysvarClockEpochStartTimestamp,
+    /// `Clock::get()?.epoch`. **→ `U64`.**
+    SysvarClockEpoch,
+    /// `Clock::get()?.leader_schedule_epoch`. **→ `U64`.**
+    SysvarClockLeaderScheduleEpoch,
+    /// `Clock::get()?.unix_timestamp`. **→ `I64`.**
+    SysvarClockUnixTimestamp,
+    /// `Rent::get()?.minimum_balance(data_len)`. **→ `U64`.**
+    ///
+    /// `data_len` must evaluate to **`U32`** (unlike [`super::let_binding::LetBinding::SysvarRentMinimumBalance`],
+    /// which takes a wire `u32` literal).
+    SysvarRentMinimumBalance {
+        /// Expression for the data length (`U32`) passed to `Rent::minimum_balance`.
+        data_len: Box<Expr>,
+    },
 }
 
 #[cfg(test)]

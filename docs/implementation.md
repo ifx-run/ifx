@@ -116,7 +116,9 @@ Off-chain `FrameScratch` assigns sequential binding indices; **type is implied b
 
 ## 5. Expressions (`Expr`)
 
-Flat enum: **one Borsh tag per operator** (no nested `Unary`/`Binary` + `*Operator` shells). Tags **`0`–`51`** — see `sdk/src/expr-variants.ts` (`ConstPubkey` = 51; cast family `AsU8`…`AsI128` at 18–28). Next append-only tag: **52**.
+Flat enum: **one Borsh tag per operator** (no nested `Unary`/`Binary` + `*Operator` shells). Tags **`0`–`60`** — see `sdk/src/expr-variants.ts` (`ConstPubkey` = 51; cast family `AsU8`…`AsI128` at 18–28; ambient `FrameGeneration`…`SysvarRentMinimumBalance` at 52–60). Next append-only tag: **61**.
+
+`Expr::SysvarRentMinimumBalance.data_len` is an `Expr` that must be **`U32`**. `LetBinding::SysvarRentMinimumBalance` still takes a wire `u32` literal.
 
 **Core:** `Value`, `Const*`, `Not`, `Neg`, comparisons, `Add`…`Max`, `Div`.
 
