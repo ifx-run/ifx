@@ -162,13 +162,20 @@ pub fn build_ix_assert_multi(
     })
 }
 
-pub fn build_ix_close_frame(frame: Pubkey, authority: Pubkey, opts: IxOpts) -> Instruction {
+/// `ifx_close_frame`. `destination` receives the Frame rent lamports.
+pub fn build_ix_close_frame(
+    frame: Pubkey,
+    authority: Pubkey,
+    destination: Pubkey,
+    opts: IxOpts,
+) -> Instruction {
     let program_id = program_id(opts);
     Instruction {
         program_id,
         accounts: vec![
-            AccountMeta::new(authority, true),
+            AccountMeta::new_readonly(authority, true),
             AccountMeta::new(frame, false),
+            AccountMeta::new(destination, false),
         ],
         data: vec![IX_DISC_CLOSE_FRAME],
     }
@@ -305,5 +312,29 @@ pub fn if_else_args_skip_skip() -> IfElseArgs {
 pub fn let_args_from_bindings(bindings: &[ifx_core::wire::LetBinding]) -> LetArgs {
     LetArgs {
         bindings: U8LenVec(bindings.to_vec()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn close_frame_account_metas_order() {
+        let frame = Pubkey::new_unique();
+        let authority = Pubkey::new_unique();
+        let destination = Pubkey::new_unique();
+        let ix = build_ix_close_frame(frame, authority, destination, IxOpts::default());
+        assert_eq!(ix.data, vec![IX_DISC_CLOSE_FRAME]);
+        assert_eq!(ix.accounts.len(), 3);
+        assert_eq!(ix.accounts[0].pubkey, authority);
+        assert!(ix.accounts[0].is_signer);
+        assert!(!ix.accounts[0].is_writable);
+        assert_eq!(ix.accounts[1].pubkey, frame);
+        assert!(!ix.accounts[1].is_signer);
+        assert!(ix.accounts[1].is_writable);
+        assert_eq!(ix.accounts[2].pubkey, destination);
+        assert!(!ix.accounts[2].is_signer);
+        assert!(ix.accounts[2].is_writable);
     }
 }

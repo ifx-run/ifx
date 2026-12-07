@@ -89,7 +89,7 @@ Index addressing and `payload_at` are **shipped** — see [implementation.md](./
 - The address **is** the commitment to `(payer, frame_id)` from create. Integrators persist **`scratch.frame`** (pubkey) + `tape_len` (+ `authority` when private). They may discard `frame_id` after provisioning.
 - On-chain validation on non-create paths: `FrameAccount::try_from` (Ifx owner + layout) and, for writes/close, [`frame-authority.md`](./frame-authority.md) write gates. Passing a random non-Frame pubkey fails; passing a **different valid Frame** address is the same class of bug as using the wrong ATA in any Solana program — prevented by the SDK/planner, not by re-deriving seeds.
 
-**Integrator checklist:** use `planPublicFrame` / `planNewFrame` once → persist `frame` pubkey → all later txs use `FrameScratch` methods or `createIx*` with that pubkey only. To reclaim rent, `ixCloseFrame` also needs only `frame` + `authority` signer — no `frame_id`.
+**Integrator checklist:** use `planPublicFrame` / `planNewFrame` once → persist `frame` pubkey → all later txs use `FrameScratch` methods or `createIx*` with that pubkey only. To reclaim rent, `ixCloseFrame` needs the `frame` plus an `authority` signer — no `frame_id`. Rent goes to `opts.destination`, or `authority` when omitted.
 
 **Mainnet public Frame pool (`tape_len = 1024`):**
 

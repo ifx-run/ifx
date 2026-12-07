@@ -86,9 +86,10 @@ pub mod ifx {
         create_frame::handler(ctx, frame_id, authority, tape_len)
     }
 
-    /// Close a [`Frame`] PDA and return rent to `authority`.
+    /// Close a [`Frame`] PDA and return rent lamports to `destination`.
     ///
     /// Requires `authority` signer to match `Frame.authority`. Top-level only.
+    /// `destination` is unchecked aside from being writable.
     /// Typical usage: standalone teardown tx when the Frame is no longer needed.
     #[instruction(discriminator = [IX_DISC_CLOSE_FRAME])]
     pub fn ifx_close_frame<'info>(ctx: Context<'info, CloseFrame<'info>>) -> Result<()> {

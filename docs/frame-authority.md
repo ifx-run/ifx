@@ -29,7 +29,7 @@ Frame `tape` is **scratch**, but the **PDA persists**. Integrators may:
 | Field | Behavior |
 |-------|----------|
 | Wire / account name | **`authority`** (same offset as legacy `close_authority`) |
-| Close rent | Matching signer required |
+| Close rent | Matching `authority` signer; lamports go to writable `destination` |
 | Reset / append | Off-curve → public; on-curve → private (§3) |
 | Create arg | **`authority`** |
 
@@ -192,7 +192,10 @@ Public Frame: CPI accounts start at `remaining[0]`. `args.cpi` is one step. `arg
 ```text
 authority      (signer)  — must match frame.authority; top level only
 frame          (mut)
+destination    (mut)     — CHECK only; receives rent lamports
 ```
+
+High-level SDKs default `destination` to `authority` when omitted.
 
 ### `ifx_create_frame`
 

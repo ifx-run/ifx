@@ -247,9 +247,21 @@ export class FrameScratch {
     return createIxCreateFrame(params);
   }
 
-  /** `ifx_close_frame` for this planner's frame PDA. */
-  ixCloseFrame(authority: PublicKey, opts?: IxOpts): TransactionInstruction {
-    return createIxCloseFrame(this.frame, authority, this.mergeIxOpts(opts));
+  /**
+   * `ifx_close_frame` for this planner's frame PDA.
+   * Rent goes to `opts.destination`, or `authority` when omitted.
+   */
+  ixCloseFrame(
+    authority: PublicKey,
+    opts?: IxOpts & { destination?: PublicKey }
+  ): TransactionInstruction {
+    const destination = opts?.destination ?? authority;
+    return createIxCloseFrame(
+      this.frame,
+      authority,
+      destination,
+      this.mergeIxOpts(opts)
+    );
   }
 
   private mergeIxOpts(opts?: IxOpts): IxOpts {

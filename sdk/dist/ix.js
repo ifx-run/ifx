@@ -79,13 +79,15 @@ function createIxCreateFrame(params) {
         data: Buffer.concat([exports.IX_DISCRIMINATOR.ifxCreateFrame, args]),
     });
 }
-function createIxCloseFrame(frame, authority, opts = {}) {
+/** `ifx_close_frame`. `destination` receives the Frame rent lamports. */
+function createIxCloseFrame(frame, authority, destination, opts = {}) {
     const programId = opts.programId ?? constants_1.DEFAULT_IFX_PROGRAM_ID;
     return new web3_js_1.TransactionInstruction({
         programId,
         keys: [
-            { pubkey: authority, isSigner: true, isWritable: true },
+            { pubkey: authority, isSigner: true, isWritable: false },
             { pubkey: frame, isSigner: false, isWritable: true },
+            { pubkey: destination, isSigner: false, isWritable: true },
         ],
         data: exports.IX_DISCRIMINATOR.ifxCloseFrame,
     });

@@ -2,9 +2,15 @@ English | [中文](./CHANGELOG.zh-CN.md)
 
 # Changelog
 
-Rust crate [`ifx-sdk`](https://crates.io/crates/ifx-sdk) changes. Wire truth in `ifx-core@0.1.4`.
+Rust crate [`ifx-sdk`](https://crates.io/crates/ifx-sdk) changes. Wire truth in `ifx-core@0.2.0`.
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-07
+
+### Changed
+
+- **`ifx_close_frame`** adds a writable `destination` account. `build_ix_close_frame(frame, authority, destination, opts)` requires it. `FrameScratch::ix_close(authority)` sends rent to `authority`. Requires program redeploy (**`ifx` / `ifx-core` 0.2.0**). Discriminator **1** is unchanged.
 
 ## [0.1.4] - 2026-11-27
 

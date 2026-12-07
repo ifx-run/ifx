@@ -8,7 +8,7 @@ export type Ifx = {
   "address": "ifxLDKXy8Z5Hk4C9rDTnMStFXzRmpGQkGUCHfYWv5zD",
   "metadata": {
     "name": "ifx",
-    "version": "0.1.4",
+    "version": "0.2.0",
     "spec": "0.1.0",
     "description": "Created with Anchor"
   },
@@ -72,9 +72,10 @@ export type Ifx = {
     {
       "name": "ifxCloseFrame",
       "docs": [
-        "Close a [`Frame`] PDA and return rent to `authority`.",
+        "Close a [`Frame`] PDA and return rent lamports to `destination`.",
         "",
         "Requires `authority` signer to match `Frame.authority`. Top-level only.",
+        "`destination` is unchecked aside from being writable.",
         "Typical usage: standalone teardown tx when the Frame is no longer needed."
       ],
       "discriminator": [
@@ -87,6 +88,13 @@ export type Ifx = {
         },
         {
           "name": "frame",
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "docs": [
+            "CHECK: receives rent lamports. Not otherwise validated."
+          ],
           "writable": true
         }
       ],

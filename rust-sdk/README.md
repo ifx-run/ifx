@@ -24,7 +24,7 @@ Prefer `FrameScratch` in application code; use `build_ix_create_frame` and frien
 
 ## Install
 
-**Current release:** **`0.1.4`** on [crates.io](https://crates.io/crates/ifx-sdk) (`ifx-core@0.1.4`; mainnet default; aligned with `@ifx-run/sdk@0.1.4` and `go-sdk@v0.1.4`).
+**Current release:** **`0.2.0`** on [crates.io](https://crates.io/crates/ifx-sdk) (`ifx-core@0.2.0`; mainnet default; aligned with `@ifx-run/sdk@0.2.0` and `go-sdk@v0.2.0`).
 
 ```bash
 cargo add ifx-sdk
@@ -39,8 +39,8 @@ ifx-sdk = { path = "../rust-sdk" }
 Pin in `Cargo.toml`:
 
 ```toml
-ifx-sdk = { version = "0.1.4" }
-ifx-core = { version = "0.1.4" }
+ifx-sdk = { version = "0.2.0" }
+ifx-core = { version = "0.2.0" }
 ```
 
 ## Quick start

@@ -65,8 +65,13 @@ export declare class FrameScratch {
     static forPublicFrame(params: ForPublicFrameParams): FrameScratch;
     /** `ifx_create_frame` when you already have a {@link FrameScratch} planner. */
     static ixCreateFrame(params: CreateIxCreateFrameParams): TransactionInstruction;
-    /** `ifx_close_frame` for this planner's frame PDA. */
-    ixCloseFrame(authority: PublicKey, opts?: IxOpts): TransactionInstruction;
+    /**
+     * `ifx_close_frame` for this planner's frame PDA.
+     * Rent goes to `opts.destination`, or `authority` when omitted.
+     */
+    ixCloseFrame(authority: PublicKey, opts?: IxOpts & {
+        destination?: PublicKey;
+    }): TransactionInstruction;
     private mergeIxOpts;
     syncCursor(onChainCursor: number): void;
     syncIndexCount(onChainIndexCount: number): void;

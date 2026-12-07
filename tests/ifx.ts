@@ -553,6 +553,37 @@ describe("ifx", () => {
         expect(info).to.be.null;
     });
 
+    it("close_frame sends rent lamports to destination", async () => {
+        const frameId = randomFrameId();
+        const { scratch, ixCreate } = planLocalFrame({
+            payer: payer.publicKey,
+            frameId,
+            authority: payer.publicKey,
+            tapeLen: MIN_FRAME_LEN,
+        });
+        await sendAndConfirm(provider, LABEL_SETUP_CREATE_FRAME, ixCreate);
+
+        const destination = Keypair.generate();
+        const before = await provider.connection.getBalance(destination.publicKey);
+
+        const tx = new Transaction();
+        tx.add(
+            scratch.ixCloseFrame(payer.publicKey, {
+                destination: destination.publicKey,
+            })
+        );
+        await sendAndConfirmTransaction(
+            provider,
+            tx,
+            "ifx · close_frame rent to destination"
+        );
+
+        const after = await provider.connection.getBalance(destination.publicKey);
+        expect(after).to.be.greaterThan(before);
+        const info = await provider.connection.getAccountInfo(scratch.frame);
+        expect(info).to.be.null;
+    });
+
     it("rejects zero tape_len at create", async () => {
         const frameId = randomFrameId();
         try {

@@ -29,7 +29,8 @@ export interface CreateIxCreateFrameParams extends IxOpts {
 }
 /** Build `ifx_create_frame` instruction (Borsh data; no Anchor Program coder). */
 export declare function createIxCreateFrame(params: CreateIxCreateFrameParams): TransactionInstruction;
-export declare function createIxCloseFrame(frame: PublicKey, authority: PublicKey, opts?: IxOpts): TransactionInstruction;
+/** `ifx_close_frame`. `destination` receives the Frame rent lamports. */
+export declare function createIxCloseFrame(frame: PublicKey, authority: PublicKey, destination: PublicKey, opts?: IxOpts): TransactionInstruction;
 export declare function createIxResetFrame(frame: PublicKey, authority: PublicKey, opts?: IxOpts): TransactionInstruction;
 export declare function isIxOpts(value: unknown): value is IxOpts;
 /** Build `ifx_let` (used by {@link FrameScratch.ixLet}). */

@@ -89,7 +89,7 @@ index 寻址与 `payload_at` **已上线** — 见 [implementation.zh-CN.md](./i
 - 地址本身即 create 时对 `(payer, frame_id)` 的承诺。集成方持久化 **`scratch.frame`**（pubkey）+ `tape_len`（私有 Frame 另记 `authority`）；**create 之后可丢弃 `frame_id`**。
 - 非 create 路径的链上校验：`FrameAccount::try_from`（Ifx owner + layout），写操作另见 [frame-authority.zh-CN.md](./frame-authority.zh-CN.md)。传入随机非 Frame 地址会失败；传入 **另一个合法 Frame** 属于「账户 pubkey 传错」，与任意 Solana 程序中用错 ATA 同类 — 由 SDK/planner 防范，而非靠重复验 seeds。
 
-**集成清单：** 一次 `planPublicFrame` / `planNewFrame` → 持久化 `frame` 地址 → 之后所有业务 tx 仅用该 pubkey 调用 `FrameScratch` 或 `createIx*`。回收 rent 的 `ixCloseFrame` 同样只需 `frame` + `authority` 签名 — 不需要 `frame_id`。
+**集成清单：** 一次 `planPublicFrame` / `planNewFrame` → 持久化 `frame` 地址 → 之后所有业务 tx 仅用该 pubkey 调用 `FrameScratch` 或 `createIx*`。回收 rent 的 `ixCloseFrame` 需要 `frame` 与 `authority` 签名 — 不需要 `frame_id`。rent 打到 `opts.destination`，省略时为 `authority`。
 
 **主网公共 Frame 池（`tape_len = 1024`）：**
 

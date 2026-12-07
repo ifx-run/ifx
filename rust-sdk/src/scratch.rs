@@ -205,8 +205,9 @@ impl FrameScratch {
         )
     }
 
+    /// `ifx_close_frame`. Rent lamports go to `authority`.
     pub fn ix_close(&self, authority: Pubkey) -> Instruction {
-        crate::ix::build_ix_close_frame(self.frame, authority, self.ix_opts())
+        crate::ix::build_ix_close_frame(self.frame, authority, authority, self.ix_opts())
     }
 
     pub fn ix_cpi(&self, built: &crate::cpi::CpiWireBuildResult) -> Result<Instruction, ScratchError> {

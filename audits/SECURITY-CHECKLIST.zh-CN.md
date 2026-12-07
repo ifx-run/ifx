@@ -86,7 +86,7 @@ BC35–BC43 映射 A/C/B 节（missing owner/signer、任意 CPI、reinit、PDA 
 | IFX-SEC-A07 | Clock/Rent 走 syscall | `let_binding_exec.rs` |
 | IFX-SEC-A08 | CPI meta 的 writable/signer 来自 remaining | `patched_cpi.rs` |
 | IFX-SEC-A09 | Frame 归 Ifx program 所有 | 各 frame 指令 |
-| IFX-SEC-A10 | Close 退 rent 给 `authority` signer | `close_frame.rs` |
+| IFX-SEC-A10 | Close 退 rent 给可写 `destination`（不另校验）。高层 SDK 默认其为 `authority` | `close_frame.rs` |
 | IFX-SEC-A11 | Close signer 匹配 `Frame.authority` | `close_frame.rs`, `frame_authority.rs` |
 | IFX-SEC-A12 | Frame 仅在 create/reset/let 为 `mut`；assert/CPI/if_else 只读 | 各 ix |
 | IFX-SEC-A13 | `Accounts` 用 typed 账户；裸 `AccountInfo` 仅在 `remaining` 处理 | `instructions/` |

@@ -29,7 +29,7 @@ Frame `tape` 是 **草稿纸**，但 **PDA 常驻**。集成方可能：
 | 项 | 行为 |
 |----|------|
 | Wire / 账户字段名 | **`authority`**（与 legacy `close_authority` 同偏移） |
-| 关闭 rent | 需匹配 signer |
+| 关闭 rent | 需匹配 `authority` signer；lamports 打到可写 `destination` |
 | reset / append | off-curve → 公共；on-curve → 私有（§3） |
 | create 参数 | **`authority`** |
 
@@ -192,7 +192,10 @@ remaining[1..] — CPI 账户（`accounts_start` 相对这段切片）
 ```text
 authority      (signer)  — 须匹配 frame.authority；仅顶层
 frame          (mut)
+destination    (mut)     — 仅 CHECK；接收 rent lamports
 ```
+
+高层 SDK 在省略时把 `destination` 默认成 `authority`。
 
 ### `ifx_create_frame`
 

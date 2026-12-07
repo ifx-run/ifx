@@ -17,10 +17,10 @@ Prefer `FrameScratch` in application code; use `ix.BuildCreateFrame` and friends
 
 ## Install
 
-**Current release:** **`v0.1.4`** (mainnet default; aligned with `@ifx-run/sdk@0.1.4` and `ifx-sdk@0.1.4`).
+**Current release:** **`v0.2.0`** (mainnet default; aligned with `@ifx-run/sdk@0.2.0` and `ifx-sdk@0.2.0`).
 
 ```bash
-go get github.com/ifx-run/ifx/go-sdk@v0.1.4
+go get github.com/ifx-run/ifx/go-sdk@v0.2.0
 ```
 
 Module path: `github.com/ifx-run/ifx/go-sdk/...`

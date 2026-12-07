@@ -134,7 +134,7 @@ The [Bootcamp security lesson](https://solana.com/developers/bootcamp/program-pa
 | IFX-SEC-A07 | Clock/Rent from syscalls, not user-passed sysvar accounts | `let_binding_exec.rs` |
 | IFX-SEC-A08 | CPI `AccountMeta` writable/signer flags copied from `remaining` | `patched_cpi.rs` |
 | IFX-SEC-A09 | Frame account owned by Ifx program id (Anchor `Account<Frame>`) | all frame instructions |
-| IFX-SEC-A10 | Close returns rent to `authority` signer | `close_frame.rs` |
+| IFX-SEC-A10 | Close returns rent to writable `destination` (unchecked). High-level SDKs default it to `authority` | `close_frame.rs` |
 | IFX-SEC-A11 | Close signer matches stored `Frame.authority` | `close_frame.rs`, `frame_authority.rs` |
 | IFX-SEC-A12 | Frame `mut` only where written (create/reset/let); read-only on assert/CPI/if_else | `assert.rs`, `IfElse`, `IfxPatchedCpi` |
 | IFX-SEC-A13 | `Accounts` structs use `Account` / `Signer` / `Program`; raw `AccountInfo` only in `remaining` handlers | all `instructions/*.rs` |
@@ -248,7 +248,7 @@ The [Bootcamp security lesson](https://solana.com/developers/bootcamp/program-pa
 | Instruction | Signer | Frame mut | Other constraints |
 |-------------|--------|-----------|-------------------|
 | `ifx_create_frame` | `payer` | init PDA | top-level only; System program; seeds + `tape_len` |
-| `ifx_close_frame` | `authority` | close | top-level only; signer == `Frame.authority` |
+| `ifx_close_frame` | `authority` | close | top-level only; signer == `Frame.authority`; rent → writable `destination` |
 | `ifx_reset_frame` | `authority` (on-curve) | mut | top-level only; off-curve = public |
 | `ifx_let` | `authority` (on-curve) | mut | top-level only; `remaining` for CPI reads |
 | `ifx_assert` | — | read | |

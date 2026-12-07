@@ -14,6 +14,10 @@ pub struct CloseFrame<'info> {
     /// CHECK: validated in handler via [`FrameAccount::try_from`]; closed manually.
     #[account(mut)]
     pub frame: UncheckedAccount<'info>,
+
+    /// CHECK: receives rent lamports. Not otherwise validated.
+    #[account(mut)]
+    pub destination: UncheckedAccount<'info>,
 }
 
 pub fn handler<'info>(ctx: Context<'info, CloseFrame<'info>>) -> Result<()> {
@@ -23,7 +27,7 @@ pub fn handler<'info>(ctx: Context<'info, CloseFrame<'info>>) -> Result<()> {
         ctx.accounts.authority.key() == frame.authority,
         ErrorCode::UnauthorizedClose
     );
-    frame.close_to(ctx.accounts.authority.to_account_info())?;
+    frame.close_to(ctx.accounts.destination.to_account_info())?;
     pseudocode::log_close_frame();
     Ok(())
 }

@@ -110,12 +110,14 @@ func BuildAssertMulti(framePK solana.PublicKey, conds []expr.Node, opts *Options
 }
 
 // BuildCloseFrame returns ifx_close_frame.
-func BuildCloseFrame(framePK, authority solana.PublicKey, opts *Options) solana.Instruction {
+// Accounts: authority (signer), frame (writable), destination (writable; receives rent).
+func BuildCloseFrame(framePK, authority, destination solana.PublicKey, opts *Options) solana.Instruction {
 	programID := programID(opts)
 	data := []byte{constants.IxDiscCloseFrame}
 	accounts := solana.AccountMetaSlice{
-		solana.Meta(authority).SIGNER().WRITE(),
+		solana.Meta(authority).SIGNER(),
 		solana.Meta(framePK).WRITE(),
+		solana.Meta(destination).WRITE(),
 	}
 	return solana.NewInstruction(programID, accounts, data)
 }

@@ -25,6 +25,7 @@ describe("ifx anchor security (negative)", () => {
     await sendAndConfirm(provider, LABEL_SETUP_CREATE_FRAME, ixCreate);
 
     const impostor = Keypair.generate();
+    // destination defaults to authority; the signer check still rejects this key.
     const tx = new Transaction().add(scratch.ixCloseFrame(impostor.publicKey));
     tx.feePayer = payer.publicKey;
 

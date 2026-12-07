@@ -57,7 +57,7 @@
 |------|------|--------------|
 | **`ifx_create_frame`** | 一次性开通 PDA | **Create** 分配 `tape` + `payload_at`；与业务 tx 分离。 |
 | **`ifx_reset_frame`** | 开始新 session | **Reset** session 计数（lazy tape）。仅顶层；私有 Frame 时 on-curve **`authority`** signer。 |
-| **`ifx_close_frame`** | 收回 rent | **Close** Frame PDA。仅顶层；**`authority`** signer 须匹配。 |
+| **`ifx_close_frame`** | 收回 rent | **Close** Frame PDA。仅顶层；**`authority`** signer 须匹配；rent 打到可写 **`destination`**。 |
 | **`ifx_let`** | 追加 binding | **`let`** = 绑定名字/值（SSA）。仅顶层（`LetNotTopLevel`）；私有 Frame 时 on-curve **`authority`** signer。 |
 | **`ifx_assert`** | 条件不满足则 revert | 对 **`Expr`** 做 **`assert!`** 式检查。 |
 | **`ifx_assert_multi`** | 首条不满足则 revert | 一条 ix 里多条 **`Expr`** guard；失败下标在 return data。 |

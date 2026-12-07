@@ -6,6 +6,12 @@ Go SDK (`github.com/ifx-run/ifx/go-sdk`) changes. Aligned with `@ifx-run/sdk` an
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
+### Changed
+
+- **`ifx_close_frame`** adds a writable `destination` account. `BuildCloseFrame(frame, authority, destination, opts)` requires it. `FrameScratch.IxCloseFrame(authority, destination...)` reclaims rent to `authority` when `destination` is omitted or the zero pubkey. Requires program redeploy (**`ifx` / `ifx-core` 0.2.0**). Discriminator **1** is unchanged.
+
 ## [0.1.4] - 2026-11-27
 
 ### Added

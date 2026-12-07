@@ -16,7 +16,7 @@ Ifx is an **on-chain** program. SDKs only encode IR. Branches run at execution (
 
 **Use Ifx** when an amount or branch depends on mid-tx chain state, or CPI `data` must be patched from a `let`. **Do not** if every field is known at build (`tx.add`) or you need durable app state (Frame is scratch).
 
-Pin **`@ifx-run/sdk@0.1.4`** / `ifx-sdk@0.1.4` / `go-sdk@v0.1.4`. Mainnet **is** deployed. npm default `programId` = **mainnet**, not devnet. `ifx_let_patched_cpi` (disc 8) needs program **`ifx` / `ifx-core` 0.1.4** on that cluster. Program, `ifx-core`, IDL, and the three SDKs share one version.
+Pin **`@ifx-run/sdk@0.2.0`** / `ifx-sdk@0.2.0` / `go-sdk@v0.2.0`. Mainnet **is** deployed. npm default `programId` = **mainnet**, not devnet. `ifx_let_patched_cpi` (disc 8) needs program **`ifx` / `ifx-core` 0.2.0** on that cluster. Program, `ifx-core`, IDL, and the three SDKs share one version.
 
 ## Hard gates — stop and ask
 
@@ -135,4 +135,4 @@ Set `programId` on `FrameScratch`. Go: only on scratch (no per-ix override).
 | Lets / errors / logs | `docs/typed-let-bindings.md`, `docs/errors.md`, `docs/debugging.md` |
 | Unsigned tx wire | Paste base64 / base58 / hex at [ifx.run/explorer](https://ifx.run/explorer) to read Ifx instructions before send |
 | Landed v1 sizes | [README](../../../README.md#landed-v1-transactions-beyond-the-1232-b-packet) |
-| Install | `npm i @ifx-run/sdk@0.1.4` · `go get github.com/ifx-run/ifx/go-sdk@v0.1.4` · `cargo add ifx-sdk@0.1.4` |
+| Install | `npm i @ifx-run/sdk@0.2.0` · `go get github.com/ifx-run/ifx/go-sdk@v0.2.0` · `cargo add ifx-sdk@0.2.0` |

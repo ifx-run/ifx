@@ -57,7 +57,7 @@ The **Frame** PDA holds a byte buffer (**tape**) plus a small index table. Names
 |-------------|------|---------------|
 | **`ifx_create_frame`** | Provision PDA once | **Create** allocates `tape` + `payload_at`; separate from business txs. |
 | **`ifx_reset_frame`** | Start a clean session | **Reset** session counters (lazy tape). Top-level only; on-curve **`authority`** signer when private. |
-| **`ifx_close_frame`** | Reclaim rent | **Close** Frame PDA. Top-level only; **`authority`** signer must match. |
+| **`ifx_close_frame`** | Reclaim rent | **Close** Frame PDA. Top-level only; **`authority`** signer must match; rent goes to writable **`destination`**. |
 | **`ifx_let`** | Append bindings | **`let`** = bind a name/value (SSA). Top-level only (`LetNotTopLevel`); on-curve **`authority`** signer when private. |
 | **`ifx_assert`** | Hard-fail if false | **`assert!`**-style condition on **`Expr`**. |
 | **`ifx_assert_multi`** | Hard-fail on first false | Several **`Expr`** guards in one ix; failing index in return data. |

@@ -2,9 +2,15 @@
 
 # 更新日志
 
-Rust crate [`ifx-sdk`](https://crates.io/crates/ifx-sdk)。链上 wire 在 `ifx-core@0.1.4`。
+Rust crate [`ifx-sdk`](https://crates.io/crates/ifx-sdk)。链上 wire 在 `ifx-core@0.2.0`。
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-07
+
+### 变更
+
+- **`ifx_close_frame`** 增加可写账户 `destination`。`build_ix_close_frame(frame, authority, destination, opts)` 必填。`FrameScratch::ix_close(authority)` 把 rent 退给 `authority`。需 program redeploy（**`ifx` / `ifx-core` 0.2.0**）。discriminator **1** 不变。
 
 ## [0.1.4] - 2026-11-27
 

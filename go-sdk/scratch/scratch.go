@@ -214,8 +214,13 @@ func (s *FrameScratch) IxIfElse(args codec.IfElseArgs, remaining []typed.Account
 }
 
 // IxCloseFrame returns ifx_close_frame.
-func (s *FrameScratch) IxCloseFrame(authority solana.PublicKey) solana.Instruction {
-	return ix.BuildCloseFrame(s.Frame, authority, s.ixOpts())
+// destination is optional. Omit it, or pass the zero pubkey, to reclaim rent to authority.
+func (s *FrameScratch) IxCloseFrame(authority solana.PublicKey, destination ...solana.PublicKey) solana.Instruction {
+	dest := authority
+	if len(destination) > 0 && !destination[0].IsZero() {
+		dest = destination[0]
+	}
+	return ix.BuildCloseFrame(s.Frame, authority, dest, s.ixOpts())
 }
 
 // LetEval plans an Eval binding.

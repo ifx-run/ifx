@@ -4,9 +4,15 @@
 
 `@ifx-run/sdk` 的所有重要变更记录于此。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
-**状态：** npm 版本 **`0.1.4`** — 默认 program id 为 **主网**（`ifxmwW…`）。与 `ifx-sdk` / `go-sdk` **0.1.4**、链上 program / `ifx-core` **0.1.4** 对齐。`0.1.0` 之前的 `*-devnet.*` npm 包已废弃（wire 不兼容）。
+**状态：** npm 版本 **`0.2.0`** — 默认 program id 为 **主网**（`ifxmwW…`）。与 `ifx-sdk` / `go-sdk` **0.2.0**、链上 program / `ifx-core` **0.2.0** 对齐。`0.1.0` 之前的 `*-devnet.*` npm 包已废弃（wire 不兼容）。
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-07
+
+### 变更
+
+- **`ifx_close_frame`** 在 `frame` 后增加可写账户 `destination`。rent lamports 打到 `destination`。`authority` 仍须匹配 `Frame.authority`；指令仍仅顶层。`createIxCloseFrame(frame, authority, destination, opts?)` 必填 `destination`。`FrameScratch.ixCloseFrame(authority, opts?)` 在省略时把 `destination` 默认成 `authority`。需 program redeploy（**`ifx` / `ifx-core` 0.2.0**）。discriminator **1** 不变。
 
 ## [0.1.4] - 2026-11-27
 

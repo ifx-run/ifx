@@ -123,17 +123,20 @@ export function createIxCreateFrame(
   });
 }
 
+/** `ifx_close_frame`. `destination` receives the Frame rent lamports. */
 export function createIxCloseFrame(
   frame: PublicKey,
   authority: PublicKey,
+  destination: PublicKey,
   opts: IxOpts = {}
 ): TransactionInstruction {
   const programId = opts.programId ?? DEFAULT_IFX_PROGRAM_ID;
   return new TransactionInstruction({
     programId,
     keys: [
-      { pubkey: authority, isSigner: true, isWritable: true },
+      { pubkey: authority, isSigner: true, isWritable: false },
       { pubkey: frame, isSigner: false, isWritable: true },
+      { pubkey: destination, isSigner: false, isWritable: true },
     ],
     data: IX_DISCRIMINATOR.ifxCloseFrame,
   });

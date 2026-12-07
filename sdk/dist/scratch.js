@@ -133,9 +133,13 @@ class FrameScratch {
     static ixCreateFrame(params) {
         return (0, ix_1.createIxCreateFrame)(params);
     }
-    /** `ifx_close_frame` for this planner's frame PDA. */
+    /**
+     * `ifx_close_frame` for this planner's frame PDA.
+     * Rent goes to `opts.destination`, or `authority` when omitted.
+     */
     ixCloseFrame(authority, opts) {
-        return (0, ix_1.createIxCloseFrame)(this.frame, authority, this.mergeIxOpts(opts));
+        const destination = opts?.destination ?? authority;
+        return (0, ix_1.createIxCloseFrame)(this.frame, authority, destination, this.mergeIxOpts(opts));
     }
     mergeIxOpts(opts) {
         return (0, ix_1.mergeIxOpts)({ programId: this.programId }, opts);

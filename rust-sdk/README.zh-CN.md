@@ -24,7 +24,7 @@ Ifx 的 Rust 链下客户端：组装 **Ifx 指令**（`ifx_create_frame`、`ifx
 
 ## 安装
 
-**当前版本：** [**`0.1.4`**](https://crates.io/crates/ifx-sdk)（`ifx-core@0.1.4`；默认主网；与 `@ifx-run/sdk@0.1.4`、`go-sdk@v0.1.4` 对齐）。
+**当前版本：** [**`0.2.0`**](https://crates.io/crates/ifx-sdk)（`ifx-core@0.2.0`；默认主网；与 `@ifx-run/sdk@0.2.0`、`go-sdk@v0.2.0` 对齐）。
 
 ```bash
 cargo add ifx-sdk
@@ -39,8 +39,8 @@ ifx-sdk = { path = "../rust-sdk" }
 在 `Cargo.toml` 中锁定：
 
 ```toml
-ifx-sdk = { version = "0.1.4" }
-ifx-core = { version = "0.1.4" }
+ifx-sdk = { version = "0.2.0" }
+ifx-core = { version = "0.2.0" }
 ```
 
 ## 快速开始

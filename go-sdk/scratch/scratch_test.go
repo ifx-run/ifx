@@ -189,4 +189,31 @@ func TestIxLetPatchedCpiReservesTwoLets(t *testing.T) {
 	}
 }
 
+func TestIxCloseFrameDestination(t *testing.T) {
+	frame := solana.NewWallet().PublicKey()
+	authority := solana.NewWallet().PublicKey()
+	dest := solana.NewWallet().PublicKey()
+	s := NewFrameScratch(frame, intPtr(512), constants.LocalnetProgramID, authority)
+
+	def := s.IxCloseFrame(authority)
+	if len(def.Accounts()) != 3 || !def.Accounts()[2].PublicKey.Equals(authority) {
+		t.Fatalf("default dest %+v", def.Accounts())
+	}
+	zero := s.IxCloseFrame(authority, solana.PublicKey{})
+	if !zero.Accounts()[2].PublicKey.Equals(authority) {
+		t.Fatal("zero dest should be authority")
+	}
+	custom := s.IxCloseFrame(authority, dest)
+	accs := custom.Accounts()
+	if len(accs) != 3 || !accs[2].PublicKey.Equals(dest) || !accs[2].IsWritable {
+		t.Fatalf("custom dest %+v", accs)
+	}
+	if !accs[0].PublicKey.Equals(authority) || !accs[0].IsSigner || accs[0].IsWritable {
+		t.Fatalf("authority meta %+v", accs[0])
+	}
+	if !accs[1].PublicKey.Equals(frame) || !accs[1].IsWritable {
+		t.Fatalf("frame meta %+v", accs[1])
+	}
+}
+
 func intPtr(n int) *int { return &n }

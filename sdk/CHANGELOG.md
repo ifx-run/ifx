@@ -4,9 +4,15 @@ English | [中文](./CHANGELOG.zh-CN.md)
 
 All notable changes to `@ifx-run/sdk` are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-**Status:** npm release **`0.1.4`** — default program id is **mainnet** (`ifxmwW…`). Aligned with `ifx-sdk` / `go-sdk` **0.1.4** and on-chain program / `ifx-core` **0.1.4**. Pre-`0.1.0` `*-devnet.*` npm releases are deprecated (wire-incompatible).
+**Status:** npm release **`0.2.0`** — default program id is **mainnet** (`ifxmwW…`). Aligned with `ifx-sdk` / `go-sdk` **0.2.0** and on-chain program / `ifx-core` **0.2.0**. Pre-`0.1.0` `*-devnet.*` npm releases are deprecated (wire-incompatible).
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-07
+
+### Changed
+
+- **`ifx_close_frame`** adds a writable `destination` account after `frame`. Rent lamports go to `destination`. `authority` must still match `Frame.authority`; the instruction stays top-level. `createIxCloseFrame(frame, authority, destination, opts?)` requires `destination`. `FrameScratch.ixCloseFrame(authority, opts?)` defaults `destination` to `authority`. Requires program redeploy (**`ifx` / `ifx-core` 0.2.0**). Discriminator **1** is unchanged.
 
 ## [0.1.4] - 2026-11-27
 
