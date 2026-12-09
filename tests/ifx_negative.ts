@@ -4,7 +4,7 @@
 import * as anchor from "@anchor-lang/core";
 import { expect } from "chai";
 import BN from "bn.js";
-import { Keypair, SystemProgram } from "@solana/web3.js";
+import { Keypair, SystemProgram, Transaction } from "@solana/web3.js";
 import { randomBytes } from "crypto";
 import {
   createTransferCheckedInstruction,
@@ -35,6 +35,7 @@ import {
   expectIfxTxFail,
   provisionLocalFrame,
   sendAndConfirm,
+  sendAndConfirmTransaction,
 } from "./helpers";
 
 describe("ifx negative (on-chain errors)", () => {
@@ -811,6 +812,138 @@ describe("ifx negative (on-chain errors)", () => {
           "ifx · UnauthorizedFrameWrite on let (expect fail)",
           scratch.ixReset(),
           letWithoutAuthority
+        ),
+      "UnauthorizedFrameWrite"
+    );
+  });
+
+  it("ifx_reset_frame rejects private frame signed by non-authority (UnauthorizedFrameWrite)", async () => {
+    const scratch = await provisionLocalFrame(provider, {
+      payer: payer.publicKey,
+      frameId: randomBytes(32),
+      authority: payer.publicKey,
+      tapeLen: 512,
+    });
+
+    const impostor = Keypair.generate();
+    const tx = new Transaction().add(
+      new TransactionInstruction({
+        programId: IFX_LOCALNET_PROGRAM_ID,
+        keys: [
+          { pubkey: scratch.frame, isSigner: false, isWritable: true },
+          { pubkey: impostor.publicKey, isSigner: true, isWritable: false },
+        ],
+        data: IX_DISCRIMINATOR.ifxResetFrame,
+      })
+    );
+    tx.feePayer = payer.publicKey;
+
+    await expectIfxTxFail(
+      () =>
+        sendAndConfirmTransaction(
+          provider,
+          tx,
+          "ifx · UnauthorizedFrameWrite on reset by signed impostor (expect fail)",
+          [impostor]
+        ),
+      "UnauthorizedFrameWrite"
+    );
+  });
+
+  it("ifx_reset_frame rejects private frame when true authority is not a signer (UnauthorizedFrameWrite)", async () => {
+    const authority = Keypair.generate();
+    const scratch = await provisionLocalFrame(provider, {
+      payer: payer.publicKey,
+      frameId: randomBytes(32),
+      authority: authority.publicKey,
+      tapeLen: 512,
+    });
+
+    await expectIfxTxFail(
+      () =>
+        sendAndConfirm(
+          provider,
+          "ifx · UnauthorizedFrameWrite on reset with unsigned authority (expect fail)",
+          new TransactionInstruction({
+            programId: IFX_LOCALNET_PROGRAM_ID,
+            keys: [
+              { pubkey: scratch.frame, isSigner: false, isWritable: true },
+              {
+                pubkey: authority.publicKey,
+                isSigner: false,
+                isWritable: false,
+              },
+            ],
+            data: IX_DISCRIMINATOR.ifxResetFrame,
+          })
+        ),
+      "UnauthorizedFrameWrite"
+    );
+  });
+
+  it("ifx_let rejects private frame signed by non-authority (UnauthorizedFrameWrite)", async () => {
+    const scratch = await provisionLocalFrame(provider, {
+      payer: payer.publicKey,
+      frameId: randomBytes(32),
+      authority: payer.publicKey,
+      tapeLen: 512,
+    });
+
+    const impostor = Keypair.generate();
+    const letByImpostor = new TransactionInstruction({
+      programId: IFX_LOCALNET_PROGRAM_ID,
+      keys: [
+        { pubkey: scratch.frame, isSigner: false, isWritable: true },
+        { pubkey: impostor.publicKey, isSigner: true, isWritable: false },
+      ],
+      data: Buffer.concat([
+        IX_DISCRIMINATOR.ifxLet,
+        encodeLetArgs({ bindings: [binding.eval(expr.u64(1))] }),
+      ]),
+    });
+
+    const tx = new Transaction().add(scratch.ixReset(), letByImpostor);
+    tx.feePayer = payer.publicKey;
+
+    await expectIfxTxFail(
+      () =>
+        sendAndConfirmTransaction(
+          provider,
+          tx,
+          "ifx · UnauthorizedFrameWrite on let by signed impostor (expect fail)",
+          [impostor]
+        ),
+      "UnauthorizedFrameWrite"
+    );
+  });
+
+  it("ifx_let rejects private frame when true authority is not a signer (UnauthorizedFrameWrite)", async () => {
+    const authority = Keypair.generate();
+    const scratch = await provisionLocalFrame(provider, {
+      payer: payer.publicKey,
+      frameId: randomBytes(32),
+      authority: authority.publicKey,
+      tapeLen: 512,
+    });
+
+    const letUnsignedAuthority = new TransactionInstruction({
+      programId: IFX_LOCALNET_PROGRAM_ID,
+      keys: [
+        { pubkey: scratch.frame, isSigner: false, isWritable: true },
+        { pubkey: authority.publicKey, isSigner: false, isWritable: false },
+      ],
+      data: Buffer.concat([
+        IX_DISCRIMINATOR.ifxLet,
+        encodeLetArgs({ bindings: [binding.eval(expr.u64(1))] }),
+      ]),
+    });
+
+    await expectIfxTxFail(
+      () =>
+        sendAndConfirm(
+          provider,
+          "ifx · UnauthorizedFrameWrite on let with unsigned authority (expect fail)",
+          letUnsignedAuthority
         ),
       "UnauthorizedFrameWrite"
     );

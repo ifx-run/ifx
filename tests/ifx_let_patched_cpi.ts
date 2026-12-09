@@ -2,7 +2,13 @@ import * as anchor from "@anchor-lang/core";
 import { expect } from "chai";
 import { execFileSync } from "child_process";
 import { existsSync } from "fs";
-import { PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
+import {
+  Keypair,
+  PublicKey,
+  SystemProgram,
+  Transaction,
+  TransactionInstruction,
+} from "@solana/web3.js";
 import { randomBytes } from "crypto";
 
 import { expr, staticCpi, type ScratchValue } from "../sdk/src";
@@ -11,6 +17,7 @@ import {
   LABEL_SETUP_CREATE_FRAME,
   planLocalFrame,
   sendAndConfirm,
+  sendAndConfirmTransaction,
 } from "./helpers";
 
 /** Localnet fixture: copies instruction data into return data. */
@@ -154,6 +161,123 @@ describe("ifx_let_patched_cpi", () => {
     await expectIfxTxFail(
       () => sendAndConfirm(provider, resetIx, ix),
       "ReturnDataMissing"
+    );
+  });
+
+  it("rejects private frame without authority signer (UnauthorizedFrameWrite)", async () => {
+    const { scratch, ixCreate } = planLocalFrame({
+      payer: payer.publicKey,
+      frameId: randomBytes(32),
+      authority: payer.publicKey,
+      tapeLen: 512,
+    });
+    await sendAndConfirm(provider, LABEL_SETUP_CREATE_FRAME, ixCreate);
+
+    const payload = Buffer.alloc(8);
+    payload.writeBigUInt64LE(42n, 0);
+    const built = staticCpi(echoIx(payload));
+    const resetIx = scratch.ixReset();
+    const { ix } = scratch.ixLetPatchedCpi(
+      { cpi: built.staticStep, remaining: built.remaining },
+      [{ ty: "u64", offset: 0 }]
+    );
+    // Drop the leading authority meta (keys[1]), leaving frame + CPI accounts.
+    const ixWithoutAuthority = new TransactionInstruction({
+      programId: ix.programId,
+      keys: [ix.keys[0], ...ix.keys.slice(2)],
+      data: ix.data,
+    });
+
+    await expectIfxTxFail(
+      () =>
+        sendAndConfirm(
+          provider,
+          "ifx_let_patched_cpi · missing authority (expect fail)",
+          resetIx,
+          ixWithoutAuthority
+        ),
+      "UnauthorizedFrameWrite"
+    );
+  });
+
+  it("rejects private frame signed by non-authority (UnauthorizedFrameWrite)", async () => {
+    const { scratch, ixCreate } = planLocalFrame({
+      payer: payer.publicKey,
+      frameId: randomBytes(32),
+      authority: payer.publicKey,
+      tapeLen: 512,
+    });
+    await sendAndConfirm(provider, LABEL_SETUP_CREATE_FRAME, ixCreate);
+
+    const impostor = Keypair.generate();
+    const payload = Buffer.alloc(8);
+    payload.writeBigUInt64LE(42n, 0);
+    const built = staticCpi(echoIx(payload));
+    const resetIx = scratch.ixReset();
+    const { ix } = scratch.ixLetPatchedCpi(
+      { cpi: built.staticStep, remaining: built.remaining },
+      [{ ty: "u64", offset: 0 }]
+    );
+    const ixByImpostor = new TransactionInstruction({
+      programId: ix.programId,
+      keys: [
+        ix.keys[0],
+        { pubkey: impostor.publicKey, isSigner: true, isWritable: false },
+        ...ix.keys.slice(2),
+      ],
+      data: ix.data,
+    });
+
+    const tx = new Transaction().add(resetIx, ixByImpostor);
+    tx.feePayer = payer.publicKey;
+
+    await expectIfxTxFail(
+      () =>
+        sendAndConfirmTransaction(
+          provider,
+          tx,
+          "ifx_let_patched_cpi · signed impostor (expect fail)",
+          [impostor]
+        ),
+      "UnauthorizedFrameWrite"
+    );
+  });
+
+  it("rejects private frame when true authority is not a signer (UnauthorizedFrameWrite)", async () => {
+    const authority = Keypair.generate();
+    const { scratch, ixCreate } = planLocalFrame({
+      payer: payer.publicKey,
+      frameId: randomBytes(32),
+      authority: authority.publicKey,
+      tapeLen: 512,
+    });
+    await sendAndConfirm(provider, LABEL_SETUP_CREATE_FRAME, ixCreate);
+
+    const payload = Buffer.alloc(8);
+    payload.writeBigUInt64LE(42n, 0);
+    const built = staticCpi(echoIx(payload));
+    const { ix } = scratch.ixLetPatchedCpi(
+      { cpi: built.staticStep, remaining: built.remaining },
+      [{ ty: "u64", offset: 0 }]
+    );
+    const ixUnsignedAuthority = new TransactionInstruction({
+      programId: ix.programId,
+      keys: [
+        ix.keys[0],
+        { pubkey: authority.publicKey, isSigner: false, isWritable: false },
+        ...ix.keys.slice(2),
+      ],
+      data: ix.data,
+    });
+
+    await expectIfxTxFail(
+      () =>
+        sendAndConfirm(
+          provider,
+          "ifx_let_patched_cpi · unsigned authority (expect fail)",
+          ixUnsignedAuthority
+        ),
+      "UnauthorizedFrameWrite"
     );
   });
 });
