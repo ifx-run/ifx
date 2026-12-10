@@ -114,7 +114,7 @@ pub fn plan_personal_amm_swap_instructions(
     let min_out = batch.let_const_u64(params.min_out)?;
     instructions.push(batch.build_ix()?);
 
-    instructions.push(scratch.ix_assert(&expr::ge(expr::r(&amount_out), expr::r(&min_out)))?);
+    instructions.push(scratch.ix_assert(expr::ge(&amount_out, &min_out))?);
 
     let debit = spl_ix::transfer(
         &TOKEN_PROGRAM_ID,

@@ -52,7 +52,7 @@ func TestIfElseArmMultiCpi(t *testing.T) {
 	}
 }
 
-func mustArgs(cond interface{}, thenArm, elseArm Arm) codec.IfElseArgs {
+func mustArgs(cond expr.Input, thenArm, elseArm Arm) codec.IfElseArgs {
 	args, err := Args(cond, thenArm, elseArm)
 	if err != nil {
 		panic(err)

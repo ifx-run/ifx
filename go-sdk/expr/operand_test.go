@@ -5,6 +5,7 @@ import "testing"
 type planned struct{ index uint8 }
 
 func (p planned) BindingIndex() uint8 { return p.index }
+func (p planned) ToExpr() Node        { return ValueRef{Index: p.index} }
 
 func TestOperandAcceptsPlannedBinding(t *testing.T) {
 	slot := planned{index: 3}

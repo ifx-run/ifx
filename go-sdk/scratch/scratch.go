@@ -161,23 +161,21 @@ func (s *FrameScratch) IxLet(target interface{}) (solana.Instruction, error) {
 }
 
 // IxAssert returns ifx_assert.
-func (s *FrameScratch) IxAssert(cond interface{}) (solana.Instruction, error) {
-	c, err := ToCond(cond)
-	if err != nil {
-		return nil, err
+func (s *FrameScratch) IxAssert(cond expr.Input) (solana.Instruction, error) {
+	if cond == nil {
+		return nil, fmt.Errorf("cond must not be nil")
 	}
-	return ix.BuildAssert(s.Frame, c, s.ixOpts())
+	return ix.BuildAssert(s.Frame, cond.ToExpr(), s.ixOpts())
 }
 
 // IxAssertMulti returns ifx_assert_multi.
-func (s *FrameScratch) IxAssertMulti(conds []interface{}) (solana.Instruction, error) {
+func (s *FrameScratch) IxAssertMulti(conds []expr.Input) (solana.Instruction, error) {
 	nodes := make([]expr.Node, len(conds))
 	for i, c := range conds {
-		node, err := ToCond(c)
-		if err != nil {
-			return nil, err
+		if c == nil {
+			return nil, fmt.Errorf("conds[%d] must not be nil", i)
 		}
-		nodes[i] = node
+		nodes[i] = c.ToExpr()
 	}
 	return ix.BuildAssertMulti(s.Frame, nodes, s.ixOpts())
 }
@@ -224,8 +222,11 @@ func (s *FrameScratch) IxCloseFrame(authority solana.PublicKey, destination ...s
 }
 
 // LetEval plans an Eval binding.
-func (s *FrameScratch) LetEval(e expr.Node) (typed.ScratchValue, error) {
-	return s.plan(binding.EvalExpr(e), nil)
+func (s *FrameScratch) LetEval(e expr.Input) (typed.ScratchValue, error) {
+	if e == nil {
+		return typed.ScratchValue{}, fmt.Errorf("expr must not be nil")
+	}
+	return s.plan(binding.EvalExpr(e.ToExpr()), nil)
 }
 
 func (s *FrameScratch) LetConstU64(n uint64) (typed.ScratchValue, error) {

@@ -71,7 +71,7 @@ fn minimal_frame_localnet() {
     let one = s.let_const_u64(1).expect("let_const_u64");
     let let_ix = s.ix_let_single(&one).expect("ix_let");
     let assert_ix = s
-        .ix_assert(&expr::non_zero(expr::r(&one)))
+        .ix_assert(expr::non_zero(&one))
         .expect("ix_assert");
 
     common::send_tx(

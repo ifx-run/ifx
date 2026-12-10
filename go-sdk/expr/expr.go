@@ -8,89 +8,114 @@ import (
 	"github.com/ifx-run/ifx/go-sdk/constants"
 )
 
-// Node is a sealed Expr AST node.
+// Input is anything that can be passed directly as an Expr operand:
+// any expr.Node or a planned binding (typed.ScratchValue).
+type Input interface {
+	ToExpr() Node
+}
+
+// Node is a sealed Expr AST node. Every Node implements Input.
 type Node interface {
+	Input
 	isExpr()
 }
 
 type ValueRef struct{ Index uint8 }
 
-func (ValueRef) isExpr() {}
+func (ValueRef) isExpr()         {}
+func (v ValueRef) ToExpr() Node  { return v }
 
 type ConstBool bool
 
-func (ConstBool) isExpr() {}
+func (ConstBool) isExpr()        {}
+func (v ConstBool) ToExpr() Node { return v }
 
 type ConstU8 uint8
 
-func (ConstU8) isExpr() {}
+func (ConstU8) isExpr()          {}
+func (v ConstU8) ToExpr() Node   { return v }
 
 type ConstU16 uint16
 
-func (ConstU16) isExpr() {}
+func (ConstU16) isExpr()         {}
+func (v ConstU16) ToExpr() Node  { return v }
 
 type ConstU32 uint32
 
-func (ConstU32) isExpr() {}
+func (ConstU32) isExpr()         {}
+func (v ConstU32) ToExpr() Node  { return v }
 
 type ConstU64 uint64
 
-func (ConstU64) isExpr() {}
+func (ConstU64) isExpr()         {}
+func (v ConstU64) ToExpr() Node  { return v }
 
 type ConstU128 struct{ V *big.Int }
 
-func (ConstU128) isExpr() {}
+func (ConstU128) isExpr()        {}
+func (v ConstU128) ToExpr() Node { return v }
 
 type ConstI8 int8
 
-func (ConstI8) isExpr() {}
+func (ConstI8) isExpr()          {}
+func (v ConstI8) ToExpr() Node   { return v }
 
 type ConstI16 int16
 
-func (ConstI16) isExpr() {}
+func (ConstI16) isExpr()         {}
+func (v ConstI16) ToExpr() Node  { return v }
 
 type ConstI32 int32
 
-func (ConstI32) isExpr() {}
+func (ConstI32) isExpr()         {}
+func (v ConstI32) ToExpr() Node  { return v }
 
 type ConstI64 int64
 
-func (ConstI64) isExpr() {}
+func (ConstI64) isExpr()         {}
+func (v ConstI64) ToExpr() Node  { return v }
 
 type ConstI128 struct{ V *big.Int }
 
-func (ConstI128) isExpr() {}
+func (ConstI128) isExpr()        {}
+func (v ConstI128) ToExpr() Node { return v }
 
 type ConstF32 float32
 
-func (ConstF32) isExpr() {}
+func (ConstF32) isExpr()         {}
+func (v ConstF32) ToExpr() Node  { return v }
 
 type ConstF64 float64
 
-func (ConstF64) isExpr() {}
+func (ConstF64) isExpr()         {}
+func (v ConstF64) ToExpr() Node  { return v }
 
 type ConstPubkey struct {
 	Bytes [32]byte
 }
 
-func (ConstPubkey) isExpr() {}
+func (ConstPubkey) isExpr()        {}
+func (v ConstPubkey) ToExpr() Node { return v }
 
 // Leaf is a tag-only Expr (frame metadata and clock sysvars).
 type Leaf struct{ Tag uint8 }
 
-func (Leaf) isExpr() {}
+func (Leaf) isExpr()         {}
+func (v Leaf) ToExpr() Node  { return v }
 
 // RentMinimumBalance is Rent::minimum_balance(data_len) where DataLen is a U32 Expr.
 type RentMinimumBalance struct{ DataLen Node }
 
-func (RentMinimumBalance) isExpr() {}
+func (RentMinimumBalance) isExpr()        {}
+func (v RentMinimumBalance) ToExpr() Node { return v }
 
 type Unary struct {
 	Tag     uint8
 	Operand Node
 }
 
-func (Unary) isExpr() {}
+func (Unary) isExpr()         {}
+func (v Unary) ToExpr() Node  { return v }
 
 type Binary struct {
 	Tag uint8
@@ -98,7 +123,8 @@ type Binary struct {
 	Rhs Node
 }
 
-func (Binary) isExpr() {}
+func (Binary) isExpr()         {}
+func (v Binary) ToExpr() Node  { return v }
 
 type Ternary struct {
 	Tag uint8
@@ -107,24 +133,19 @@ type Ternary struct {
 	C   Node
 }
 
-func (Ternary) isExpr() {}
+func (Ternary) isExpr()         {}
+func (v Ternary) ToExpr() Node  { return v }
 
 // indexed is implemented by typed.ScratchValue. This package does not import typed.
 type indexed interface {
 	BindingIndex() uint8
 }
 
-func operand(v any) Node {
-	switch x := v.(type) {
-	case Node:
-		return x
-	case indexed:
-		return ValueRef{Index: x.BindingIndex()}
-	case nil:
+func operand(v Input) Node {
+	if v == nil {
 		panic("expr: nil operand")
-	default:
-		panic(fmt.Sprintf("expr: operand must be expr.Node or a planned binding (typed.ScratchValue), got %T", v))
 	}
+	return v.ToExpr()
 }
 
 func refIndex(v any) (uint8, bool) {
@@ -235,66 +256,66 @@ func SysvarClockUnixTimestamp() Node {
 }
 
 // SysvarRentMinimumBalance is Rent::minimum_balance(dataLen). dataLen must be U32. Result is U64.
-func SysvarRentMinimumBalance(dataLen any) Node {
+func SysvarRentMinimumBalance(dataLen Input) Node {
 	return RentMinimumBalance{DataLen: operand(dataLen)}
 }
 
-func Not(op any) Node     { return Unary{Tag: constants.ExprTagNot, Operand: operand(op)} }
-func Neg(op any) Node     { return Unary{Tag: constants.ExprTagNeg, Operand: operand(op)} }
-func IsZero(op any) Node  { return Unary{Tag: constants.ExprTagIsZero, Operand: operand(op)} }
-func NonZero(op any) Node { return Unary{Tag: constants.ExprTagNonZero, Operand: operand(op)} }
-func AsU8(op any) Node    { return Unary{Tag: constants.ExprTagAsU8, Operand: operand(op)} }
-func AsU16(op any) Node   { return Unary{Tag: constants.ExprTagAsU16, Operand: operand(op)} }
-func AsU32(op any) Node   { return Unary{Tag: constants.ExprTagAsU32, Operand: operand(op)} }
-func AsU64(op any) Node   { return Unary{Tag: constants.ExprTagAsU64, Operand: operand(op)} }
-func AsU128(op any) Node  { return Unary{Tag: constants.ExprTagAsU128, Operand: operand(op)} }
-func AsI8(op any) Node    { return Unary{Tag: constants.ExprTagAsI8, Operand: operand(op)} }
-func AsI16(op any) Node   { return Unary{Tag: constants.ExprTagAsI16, Operand: operand(op)} }
-func AsI32(op any) Node   { return Unary{Tag: constants.ExprTagAsI32, Operand: operand(op)} }
-func AsI64(op any) Node   { return Unary{Tag: constants.ExprTagAsI64, Operand: operand(op)} }
-func AsI128(op any) Node  { return Unary{Tag: constants.ExprTagAsI128, Operand: operand(op)} }
+func Not(op Input) Node     { return Unary{Tag: constants.ExprTagNot, Operand: operand(op)} }
+func Neg(op Input) Node     { return Unary{Tag: constants.ExprTagNeg, Operand: operand(op)} }
+func IsZero(op Input) Node  { return Unary{Tag: constants.ExprTagIsZero, Operand: operand(op)} }
+func NonZero(op Input) Node { return Unary{Tag: constants.ExprTagNonZero, Operand: operand(op)} }
+func AsU8(op Input) Node    { return Unary{Tag: constants.ExprTagAsU8, Operand: operand(op)} }
+func AsU16(op Input) Node   { return Unary{Tag: constants.ExprTagAsU16, Operand: operand(op)} }
+func AsU32(op Input) Node   { return Unary{Tag: constants.ExprTagAsU32, Operand: operand(op)} }
+func AsU64(op Input) Node   { return Unary{Tag: constants.ExprTagAsU64, Operand: operand(op)} }
+func AsU128(op Input) Node  { return Unary{Tag: constants.ExprTagAsU128, Operand: operand(op)} }
+func AsI8(op Input) Node    { return Unary{Tag: constants.ExprTagAsI8, Operand: operand(op)} }
+func AsI16(op Input) Node   { return Unary{Tag: constants.ExprTagAsI16, Operand: operand(op)} }
+func AsI32(op Input) Node   { return Unary{Tag: constants.ExprTagAsI32, Operand: operand(op)} }
+func AsI64(op Input) Node   { return Unary{Tag: constants.ExprTagAsI64, Operand: operand(op)} }
+func AsI128(op Input) Node  { return Unary{Tag: constants.ExprTagAsI128, Operand: operand(op)} }
 
-func bin(tag uint8, a, b any) Node {
+func bin(tag uint8, a, b Input) Node {
 	return Binary{Tag: tag, Lhs: operand(a), Rhs: operand(b)}
 }
 
-func Add(a, b any) Node           { return bin(constants.ExprTagAdd, a, b) }
-func Sub(a, b any) Node           { return bin(constants.ExprTagSub, a, b) }
-func Mul(a, b any) Node           { return bin(constants.ExprTagMul, a, b) }
-func Div(a, b any) Node           { return bin(constants.ExprTagDiv, a, b) }
-func DivFloor(a, b any) Node      { return bin(constants.ExprTagDivFloor, a, b) }
-func DivCeil(a, b any) Node       { return bin(constants.ExprTagDivCeil, a, b) }
-func Min(a, b any) Node           { return bin(constants.ExprTagMin, a, b) }
-func Max(a, b any) Node           { return bin(constants.ExprTagMax, a, b) }
-func Eq(a, b any) Node            { return bin(constants.ExprTagEq, a, b) }
-func Ne(a, b any) Node            { return bin(constants.ExprTagNe, a, b) }
-func Gt(a, b any) Node            { return bin(constants.ExprTagGt, a, b) }
-func Ge(a, b any) Node            { return bin(constants.ExprTagGe, a, b) }
-func Lt(a, b any) Node            { return bin(constants.ExprTagLt, a, b) }
-func Le(a, b any) Node            { return bin(constants.ExprTagLe, a, b) }
-func SaturatingSub(a, b any) Node { return bin(constants.ExprTagSaturatingSub, a, b) }
-func And(a, b any) Node           { return bin(constants.ExprTagAnd, a, b) }
-func Or(a, b any) Node            { return bin(constants.ExprTagOr, a, b) }
+func Add(a, b Input) Node           { return bin(constants.ExprTagAdd, a, b) }
+func Sub(a, b Input) Node           { return bin(constants.ExprTagSub, a, b) }
+func Mul(a, b Input) Node           { return bin(constants.ExprTagMul, a, b) }
+func Div(a, b Input) Node           { return bin(constants.ExprTagDiv, a, b) }
+func DivFloor(a, b Input) Node      { return bin(constants.ExprTagDivFloor, a, b) }
+func DivCeil(a, b Input) Node       { return bin(constants.ExprTagDivCeil, a, b) }
+func Min(a, b Input) Node           { return bin(constants.ExprTagMin, a, b) }
+func Max(a, b Input) Node           { return bin(constants.ExprTagMax, a, b) }
+func Eq(a, b Input) Node            { return bin(constants.ExprTagEq, a, b) }
+func Ne(a, b Input) Node            { return bin(constants.ExprTagNe, a, b) }
+func Gt(a, b Input) Node            { return bin(constants.ExprTagGt, a, b) }
+func Ge(a, b Input) Node            { return bin(constants.ExprTagGe, a, b) }
+func Lt(a, b Input) Node            { return bin(constants.ExprTagLt, a, b) }
+func Le(a, b Input) Node            { return bin(constants.ExprTagLe, a, b) }
+func SaturatingSub(a, b Input) Node { return bin(constants.ExprTagSaturatingSub, a, b) }
+func And(a, b Input) Node           { return bin(constants.ExprTagAnd, a, b) }
+func Or(a, b Input) Node            { return bin(constants.ExprTagOr, a, b) }
 
 // BpsMulFloor is ⌊amount × bps / 10_000⌋. amount must be U64; bps may be U8/U16/U32/U64
 // (promoted on-chain). Result is U64.
-func BpsMulFloor(a, b any) Node { return bin(constants.ExprTagBpsMulFloor, a, b) }
+func BpsMulFloor(a, b Input) Node { return bin(constants.ExprTagBpsMulFloor, a, b) }
 
 // BpsMulCeil is like BpsMulFloor with ceiling division.
-func BpsMulCeil(a, b any) Node { return bin(constants.ExprTagBpsMulCeil, a, b) }
+func BpsMulCeil(a, b Input) Node { return bin(constants.ExprTagBpsMulCeil, a, b) }
 
-func tern(tag uint8, a, b, c any) Node {
+func tern(tag uint8, a, b, c Input) Node {
 	return Ternary{Tag: tag, A: operand(a), B: operand(b), C: operand(c)}
 }
 
 // MulDivFloor is ⌊a × b / c⌋. a and b must share type U64 or U128; c may be the same
 // or any narrower unsigned. Result type follows a.
-func MulDivFloor(a, b, c any) Node { return tern(constants.ExprTagMulDivFloor, a, b, c) }
+func MulDivFloor(a, b, c Input) Node { return tern(constants.ExprTagMulDivFloor, a, b, c) }
 
 // MulDivCeil is like MulDivFloor with ceiling division.
-func MulDivCeil(a, b, c any) Node { return tern(constants.ExprTagMulDivCeil, a, b, c) }
-func Clamp(v, lo, hi any) Node    { return tern(constants.ExprTagClamp, v, lo, hi) }
-func Select(cond, thenExpr, elseExpr any) Node {
+func MulDivCeil(a, b, c Input) Node { return tern(constants.ExprTagMulDivCeil, a, b, c) }
+func Clamp(v, lo, hi Input) Node    { return tern(constants.ExprTagClamp, v, lo, hi) }
+func Select(cond, thenExpr, elseExpr Input) Node {
 	return tern(constants.ExprTagSelect, cond, thenExpr, elseExpr)
 }
 

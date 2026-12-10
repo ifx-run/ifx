@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use ifx_core::wire::{Expr, LetBinding, ValueType};
+use ifx_core::wire::{LetBinding, ValueType};
 use solana_sdk::instruction::{AccountMeta, Instruction};
 use solana_sdk::pubkey::Pubkey;
 
@@ -62,7 +62,7 @@ impl<'a> LetBuilder<'a> {
         Ok(self.push(sv))
     }
 
-    pub fn let_eval(&mut self, expr: Expr) -> Result<ScratchValue, ScratchError> {
+    pub fn let_eval(&mut self, expr: impl crate::typed::IntoExpr) -> Result<ScratchValue, ScratchError> {
         let sv = self.scratch.let_eval(expr)?;
         Ok(self.push(sv))
     }

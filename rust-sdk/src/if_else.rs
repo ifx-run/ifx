@@ -1,6 +1,6 @@
 //! `ifx_if_else` arm and args builders.
 
-use ifx_core::wire::{Cpi, Expr, IfElseArm};
+use ifx_core::wire::{Cpi, IfElseArm};
 
 use crate::wire_ix::IfElseArgs;
 
@@ -16,9 +16,9 @@ pub fn cpi(step: Cpi) -> IfElseArm {
     IfElseArm::Cpi(vec![step])
 }
 
-pub fn args(cond: Expr, then_arm: IfElseArm, else_arm: IfElseArm) -> IfElseArgs {
+pub fn args(cond: impl crate::typed::IntoExpr, then_arm: IfElseArm, else_arm: IfElseArm) -> IfElseArgs {
     IfElseArgs {
-        cond,
+        cond: cond.into_expr(),
         then_arm,
         else_arm,
     }

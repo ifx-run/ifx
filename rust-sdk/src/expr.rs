@@ -2,7 +2,7 @@
 
 use ifx_core::wire::{Expr, Value};
 
-use crate::typed::ScratchValue;
+use crate::typed::{IntoExpr, ScratchValue};
 
 pub fn r(s: &ScratchValue) -> Expr {
     Expr::Value(Value { index: s.index })
@@ -66,9 +66,9 @@ pub fn pubkey(bytes: [u8; 32]) -> Expr {
 
 macro_rules! unary {
     ($fn:ident, $variant:ident) => {
-        pub fn $fn(operand: Expr) -> Expr {
+        pub fn $fn(operand: impl IntoExpr) -> Expr {
             Expr::$variant {
-                operand: Box::new(operand),
+                operand: Box::new(operand.into_expr()),
             }
         }
     };
@@ -91,10 +91,10 @@ unary!(as_i128, AsI128);
 
 macro_rules! binary {
     ($fn:ident, $variant:ident) => {
-        pub fn $fn(lhs: Expr, rhs: Expr) -> Expr {
+        pub fn $fn(lhs: impl IntoExpr, rhs: impl IntoExpr) -> Expr {
             Expr::$variant {
-                lhs: Box::new(lhs),
-                rhs: Box::new(rhs),
+                lhs: Box::new(lhs.into_expr()),
+                rhs: Box::new(rhs.into_expr()),
             }
         }
     };
@@ -119,28 +119,28 @@ binary!(and, And);
 binary!(or, Or);
 
 /// `⌊amount × bps / 10_000⌋` — `amount` is `U64`; `bps` may be `U8`/`U16`/`U32`/`U64`.
-pub fn bps_mul_floor(amount: Expr, bps: Expr) -> Expr {
+pub fn bps_mul_floor(amount: impl IntoExpr, bps: impl IntoExpr) -> Expr {
     Expr::BpsMulFloor {
-        amount: Box::new(amount),
-        bps: Box::new(bps),
+        amount: Box::new(amount.into_expr()),
+        bps: Box::new(bps.into_expr()),
     }
 }
 
 /// Like [`bps_mul_floor`] with ceiling division.
-pub fn bps_mul_ceil(amount: Expr, bps: Expr) -> Expr {
+pub fn bps_mul_ceil(amount: impl IntoExpr, bps: impl IntoExpr) -> Expr {
     Expr::BpsMulCeil {
-        amount: Box::new(amount),
-        bps: Box::new(bps),
+        amount: Box::new(amount.into_expr()),
+        bps: Box::new(bps.into_expr()),
     }
 }
 
 macro_rules! ternary {
     ($fn:ident, $variant:ident) => {
-        pub fn $fn(a: Expr, b: Expr, c: Expr) -> Expr {
+        pub fn $fn(a: impl IntoExpr, b: impl IntoExpr, c: impl IntoExpr) -> Expr {
             Expr::$variant {
-                a: Box::new(a),
-                b: Box::new(b),
-                c: Box::new(c),
+                a: Box::new(a.into_expr()),
+                b: Box::new(b.into_expr()),
+                c: Box::new(c.into_expr()),
             }
         }
     };
@@ -151,19 +151,19 @@ ternary!(mul_div_floor, MulDivFloor);
 // mul_div_ceil: like mul_div_floor with ceiling division.
 ternary!(mul_div_ceil, MulDivCeil);
 
-pub fn clamp(value: Expr, lo: Expr, hi: Expr) -> Expr {
+pub fn clamp(value: impl IntoExpr, lo: impl IntoExpr, hi: impl IntoExpr) -> Expr {
     Expr::Clamp {
-        value: Box::new(value),
-        lo: Box::new(lo),
-        hi: Box::new(hi),
+        value: Box::new(value.into_expr()),
+        lo: Box::new(lo.into_expr()),
+        hi: Box::new(hi.into_expr()),
     }
 }
 
-pub fn select(cond: Expr, then_expr: Expr, else_expr: Expr) -> Expr {
+pub fn select(cond: impl IntoExpr, then_expr: impl IntoExpr, else_expr: impl IntoExpr) -> Expr {
     Expr::Select {
-        cond: Box::new(cond),
-        then_expr: Box::new(then_expr),
-        else_expr: Box::new(else_expr),
+        cond: Box::new(cond.into_expr()),
+        then_expr: Box::new(then_expr.into_expr()),
+        else_expr: Box::new(else_expr.into_expr()),
     }
 }
 
@@ -208,8 +208,8 @@ pub fn sysvar_clock_unix_timestamp() -> Expr {
 }
 
 /// `Rent::get()?.minimum_balance(data_len)`. → `U64`. `data_len` must be `U32`.
-pub fn sysvar_rent_minimum_balance(data_len: Expr) -> Expr {
+pub fn sysvar_rent_minimum_balance(data_len: impl IntoExpr) -> Expr {
     Expr::SysvarRentMinimumBalance {
-        data_len: Box::new(data_len),
+        data_len: Box::new(data_len.into_expr()),
     }
 }

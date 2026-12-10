@@ -41,6 +41,10 @@ type ScratchValue struct {
 // (expr.NonZero(sv), expr.Add(a, b)); they read this index.
 func (s ScratchValue) BindingIndex() uint8 { return s.Index }
 
+// ToExpr implements expr.Input so ScratchValue can be passed directly to
+// expr builders, IxAssert, LetEval, and ifelse.Args with compile-time checking.
+func (s ScratchValue) ToExpr() expr.Node { return expr.ValueRef{Index: s.Index} }
+
 // AccountMeta is a deduped remaining account entry.
 type AccountMeta struct {
 	Pubkey     string // base58

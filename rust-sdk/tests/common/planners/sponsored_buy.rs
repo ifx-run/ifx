@@ -77,12 +77,9 @@ pub fn plan_sponsored_buy_instructions(
     ))?;
     out.push(let_post_swap.build_ix()?);
 
-    out.push(scratch.ix_assert(&expr::ge(
-        expr::sub(
-            expr::r(&user_lamports_after_swap),
-            expr::r(&user_lamports_baseline),
-        ),
-        expr::add(expr::r(&ata_cost), expr::u64(tx_sig_fee)),
+    out.push(scratch.ix_assert(expr::ge(
+        expr::sub(&user_lamports_after_swap, &user_lamports_baseline),
+        expr::add(&ata_cost, expr::u64(tx_sig_fee)),
     ))?);
 
     let settle_xfer = build_structured_cpi(

@@ -102,5 +102,5 @@ pub use patched_cpi::{
     with_owner_signer,
 };
 pub use scratch::{FrameScratch, PlanNewFrameParams, PlanNewFrameResult};
-pub use typed::ScratchValue;
+pub use typed::{IntoExpr, ScratchValue};
 pub use wire_ix::{AssertMultiArgs, IfElseArgs};

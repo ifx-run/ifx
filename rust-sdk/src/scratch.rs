@@ -161,12 +161,13 @@ impl FrameScratch {
         )
     }
 
-    pub fn ix_assert(&self, cond: &Expr) -> Result<Instruction, ScratchError> {
-        build_ix_assert(self.frame, cond, self.ix_opts())
+    pub fn ix_assert(&self, cond: impl crate::typed::IntoExpr) -> Result<Instruction, ScratchError> {
+        let cond = cond.into_expr();
+        build_ix_assert(self.frame, &cond, self.ix_opts())
     }
 
-    pub fn let_eval(&mut self, expr: Expr) -> Result<ScratchValue, ScratchError> {
-        self.plan(LetBinding::Eval { expr }, &[])
+    pub fn let_eval(&mut self, expr: impl crate::typed::IntoExpr) -> Result<ScratchValue, ScratchError> {
+        self.plan(LetBinding::Eval { expr: expr.into_expr() }, &[])
     }
 
     pub fn let_const_u64(&mut self, n: u64) -> Result<ScratchValue, ScratchError> {

@@ -43,7 +43,7 @@ func (b *LetBuilder) push(sv typed.ScratchValue) typed.ScratchValue {
 	return sv
 }
 
-func (b *LetBuilder) LetEval(e expr.Node) (typed.ScratchValue, error) {
+func (b *LetBuilder) LetEval(e expr.Input) (typed.ScratchValue, error) {
 	sv, err := b.scratch.LetEval(e)
 	if err != nil {
 		return typed.ScratchValue{}, err
