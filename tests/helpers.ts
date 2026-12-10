@@ -1,11 +1,19 @@
 import type { AnchorProvider } from "@anchor-lang/core";
 import { expect } from "chai";
 import {
+  createInitializeMint2Instruction,
+  createMintToInstruction,
+  getMinimumBalanceForRentExemptMint,
+  MINT_SIZE,
+  TOKEN_PROGRAM_ID,
+} from "@solana/spl-token";
+import {
   Keypair,
   PublicKey,
   SystemProgram,
   Transaction,
   type Commitment,
+  type ConfirmOptions,
   type Connection,
   type Signer,
   type TransactionInstruction,
@@ -406,5 +414,98 @@ export async function sendAndConfirmTransaction(
       kind: "legacy",
     });
   }
+  return sig;
+}
+
+/**
+ * Drop-in replacement for `@solana/spl-token`'s `createMint` that polls signature status
+ * via {@link waitForSignature} instead of web3.js's block-height WebSocket confirm
+ * (which flakes under Surfpool CI load with `TransactionExpiredBlockheightExceededError`).
+ */
+export async function createMint(
+  connection: Connection,
+  payer: Signer,
+  mintAuthority: PublicKey,
+  freezeAuthority: PublicKey | null,
+  decimals: number,
+  keypair: Keypair = Keypair.generate(),
+  _confirmOptions?: ConfirmOptions,
+  programId: PublicKey = TOKEN_PROGRAM_ID
+): Promise<PublicKey> {
+  const lamports = await getMinimumBalanceForRentExemptMint(connection);
+  const tx = new Transaction().add(
+    SystemProgram.createAccount({
+      fromPubkey: payer.publicKey,
+      newAccountPubkey: keypair.publicKey,
+      space: MINT_SIZE,
+      lamports,
+      programId,
+    }),
+    createInitializeMint2Instruction(
+      keypair.publicKey,
+      decimals,
+      mintAuthority,
+      freezeAuthority,
+      programId
+    )
+  );
+  tx.feePayer = payer.publicKey;
+  const { blockhash } = await connection.getLatestBlockhash("confirmed");
+  tx.recentBlockhash = blockhash;
+  tx.sign(payer, keypair);
+  const sig = await connection.sendRawTransaction(tx.serialize(), {
+    skipPreflight: false,
+  });
+  await waitForSignature(connection, sig, TX_CONFIRM_DEADLINE_MS);
+  return keypair.publicKey;
+}
+
+/**
+ * Drop-in replacement for `@solana/spl-token`'s `mintTo` that polls signature status
+ * via {@link waitForSignature} instead of web3.js's block-height WebSocket confirm.
+ */
+export async function mintTo(
+  connection: Connection,
+  payer: Signer,
+  mint: PublicKey,
+  destination: PublicKey,
+  authority: Signer | PublicKey,
+  amount: number | bigint,
+  multiSigners: Signer[] = [],
+  _confirmOptions?: ConfirmOptions,
+  programId: PublicKey = TOKEN_PROGRAM_ID
+): Promise<TransactionSignature> {
+  const authorityPubkey =
+    authority instanceof PublicKey ? authority : authority.publicKey;
+  const signers: Signer[] = [payer];
+  if (
+    !(authority instanceof PublicKey) &&
+    !authority.publicKey.equals(payer.publicKey)
+  ) {
+    signers.push(authority);
+  }
+  for (const s of multiSigners) {
+    if (!signers.some((x) => x.publicKey.equals(s.publicKey))) {
+      signers.push(s);
+    }
+  }
+  const tx = new Transaction().add(
+    createMintToInstruction(
+      mint,
+      destination,
+      authorityPubkey,
+      amount,
+      multiSigners,
+      programId
+    )
+  );
+  tx.feePayer = payer.publicKey;
+  const { blockhash } = await connection.getLatestBlockhash("confirmed");
+  tx.recentBlockhash = blockhash;
+  tx.sign(...signers);
+  const sig = await connection.sendRawTransaction(tx.serialize(), {
+    skipPreflight: false,
+  });
+  await waitForSignature(connection, sig, TX_CONFIRM_DEADLINE_MS);
   return sig;
 }

@@ -3,11 +3,10 @@
  */
 import * as anchor from "@anchor-lang/core";
 import { expect } from "chai";
-import { createMint } from "@solana/spl-token";
 import { randomBytes } from "crypto";
 
 import { expr } from "../sdk/src";
-import { provisionLocalFrame, sendAndConfirm } from "./helpers";
+import { createMint, provisionLocalFrame, sendAndConfirm } from "./helpers";
 
 describe("ifx mint typed lets (on-chain)", () => {
   const provider = anchor.AnchorProvider.env();

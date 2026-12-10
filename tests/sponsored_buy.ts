@@ -13,7 +13,6 @@ import BN from "bn.js";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   createAssociatedTokenAccountIdempotentInstruction,
-  createMint,
   getAssociatedTokenAddressSync,
   TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
@@ -43,6 +42,7 @@ import {
 } from "./alt";
 import {
   confirmSignature,
+  createMint,
   fundLocalKeypair,
   sendAndConfirmSignersOnly,
   vanityKeypair,

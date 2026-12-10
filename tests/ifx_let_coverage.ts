@@ -13,7 +13,6 @@ import {
 import {
   createAssociatedTokenAccountIdempotentInstruction,
   createInitializeMintInstruction,
-  createMint,
   createMintToInstruction,
   getAssociatedTokenAddressSync,
   getMint,
@@ -32,6 +31,7 @@ import {
 } from "../sdk/src";
 import {
   confirmSignature,
+  createMint,
   expectIfxTxFail,
   provisionLocalFrame,
   sendAndConfirm,

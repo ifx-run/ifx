@@ -11,7 +11,6 @@ import {
 } from "@solana/web3.js";
 import {
   createAssociatedTokenAccountIdempotentInstruction,
-  createMint,
   createMintToInstruction,
   getAssociatedTokenAddressSync,
   TOKEN_PROGRAM_ID,
@@ -22,6 +21,7 @@ import { randomBytes } from "crypto";
 import { expr, IFX_LOCALNET_PROGRAM_ID } from "../sdk/src";
 import {
   confirmSignature,
+  createMint,
   expectIfxTxFail,
   provisionLocalFrame,
   sendAndConfirm,

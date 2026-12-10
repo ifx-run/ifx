@@ -9,7 +9,6 @@ import {
 } from "@solana/web3.js";
 import {
     createAssociatedTokenAccountIdempotentInstruction,
-    createMint,
     getAssociatedTokenAddressSync,
     TOKEN_PROGRAM_ID,
     ASSOCIATED_TOKEN_PROGRAM_ID,
@@ -26,7 +25,7 @@ import {
     IFX_LOCALNET_PROGRAM_ID,
 } from "../sdk/src";
 import {SPL_TOKEN_ACCOUNT_LAYOUT} from "../sdk/src/spl/layout";
-import {confirmSignature, sendAndConfirm, sendAndConfirmTransaction, LABEL_SETUP_CREATE_FRAME, planLocalFrame} from "./helpers";
+import {confirmSignature, createMint, sendAndConfirm, sendAndConfirmTransaction, LABEL_SETUP_CREATE_FRAME, planLocalFrame} from "./helpers";
 
 describe("ifx", () => {
     const provider = anchor.AnchorProvider.env();

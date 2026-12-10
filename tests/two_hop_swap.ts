@@ -8,10 +8,8 @@ import * as anchor from "@anchor-lang/core";
 import { expect } from "chai";
 import {
   createAssociatedTokenAccountInstruction,
-  createMint,
   createTransferInstruction,
   getAssociatedTokenAddressSync,
-  mintTo,
   TOKEN_PROGRAM_ID,
   ASSOCIATED_TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
@@ -20,7 +18,7 @@ import { randomBytes } from "crypto";
 
 import { FrameScratch } from "../sdk/src";
 import { planTwoHopTokenSwapTx } from "../sdk/examples/two-hop-token-swap";
-import { confirmSignature, sendAndConfirmSignersOnly, LABEL_SETUP_CREATE_FRAME, planLocalFrame } from "./helpers";
+import { confirmSignature, createMint, mintTo, sendAndConfirmSignersOnly, LABEL_SETUP_CREATE_FRAME, planLocalFrame } from "./helpers";
 
 const MOCK_HOP1_USDC_OUT = 2_000_000; // 2 USDC @ 6 decimals
 const MOCK_HOP2_B_OUT = 5_000_000;
