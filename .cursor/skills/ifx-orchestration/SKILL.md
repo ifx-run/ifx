@@ -39,7 +39,7 @@ Why: a slot number is only valid for one exact sequence of `let`s since the last
 | Counting tape slots by hand, or copying a slot number from another file | Re-run the same planner (same template) to get the handle again |
 | Hard-coding slot numbers in `ifx_let_patched_cpi` offsets | `{ ty, offset }` offsets are **byte** offsets into return data, not binding indices — fine, but use `ty.size()` and the CPI's documented layout |
 
-**Allowed exceptions (rare, ask the developer first):** SDK wire/codec tests and golden vectors; `ifx-core`-level tooling. For reading another Frame, use the other Frame's handle from the planner that wrote it (`foreignFrameValue(frame, sv)` in TS; `ForeignFrameGeneration(account)` in Go; `foreign_frame_generation(account)` in Rust). Rust `foreign_frame_value(account, value_index, ty)` still takes a raw slot — treat it as the exception, not the pattern.
+**Allowed exceptions (rare, ask the developer first):** SDK wire/codec tests and golden vectors; `ifx-core`-level tooling; reading an external Frame whose planner is not in this process via the explicit `...At` escape hatch (`foreignFrameValueAt(frame, index, ty)` in TS, `ForeignFrameValueAt(frame, index, ty)` in Go, `foreign_frame_value_at(frame, index, ty)` in Rust). When both Frames are planned in the same process, always pass the handle directly: `foreignFrameValue(sv)` (TS), `ForeignFrameValue(sv)` (Go), `foreign_frame_value(&sv)` (Rust) — the handle already carries its origin Frame pubkey and type.
 
 ## 0.2.0 ambient values (no `let` needed)
 

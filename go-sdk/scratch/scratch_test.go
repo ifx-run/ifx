@@ -217,3 +217,48 @@ func TestIxCloseFrameDestination(t *testing.T) {
 }
 
 func intPtr(n int) *int { return &n }
+
+func TestForeignFrameValueHandleAndAt(t *testing.T) {
+	frameA := solana.NewWallet().PublicKey()
+	frameB := solana.NewWallet().PublicKey()
+	authority := solana.NewWallet().PublicKey()
+	sA := NewFrameScratch(frameA, intPtr(512), constants.LocalnetProgramID, authority)
+	sB := NewFrameScratch(frameB, intPtr(512), constants.LocalnetProgramID, authority)
+
+	valA, err := sA.LetConstU64(42)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if valA.Frame != frameA.String() {
+		t.Fatalf("expected Frame=%s, got %s", frameA, valA.Frame)
+	}
+
+	// Self-frame rejection.
+	selfB, err := sB.LetConstU64(7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sB.LetForeignFrameValue(selfB); err == nil {
+		t.Fatal("expected self-frame error for LetForeignFrameValue")
+	}
+	if _, err := sB.LetForeignFrameValueAt(frameB, 0, typed.TyU64); err == nil {
+		t.Fatal("expected self-frame error for LetForeignFrameValueAt")
+	}
+
+	// Cross-frame handle and explicit At escape hatch.
+	lb := sB.LetBuilder()
+	v1, err := lb.ForeignFrameValue(valA)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v2, err := lb.ForeignFrameValueAt(frameA, 0, typed.TyU64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v1.Ty != typed.TyU64 || v2.Ty != typed.TyU64 {
+		t.Fatalf("unexpected types: %s, %s", v1.Ty, v2.Ty)
+	}
+	if len(lb.Finish().Remaining) != 1 || lb.Finish().Remaining[0].Pubkey != frameA.String() {
+		t.Fatalf("expected deduped frameA in remaining, got %+v", lb.Finish().Remaining)
+	}
+}

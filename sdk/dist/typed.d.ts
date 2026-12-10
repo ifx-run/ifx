@@ -1,5 +1,5 @@
 import type { Expr, LetBinding, Value, ValueType } from "./types";
-import type { AccountMeta } from "@solana/web3.js";
+import type { AccountMeta, PublicKey } from "@solana/web3.js";
 /** Compile-time Ifx value kind (mirrors on-chain `ValueType` keys). */
 export type IfxTy = "bool" | "u8" | "u16" | "u32" | "u64" | "u128" | "i8" | "i16" | "i32" | "i64" | "i128" | "f32" | "f64" | "pubkey";
 export declare const IFX_TYS: readonly IfxTy[];
@@ -13,6 +13,8 @@ export interface ScratchValue<T extends IfxTy = IfxTy> {
     readonly __ifxTy?: T;
     binding: LetBinding;
     ref: Value;
+    /** Origin Frame account that planned this binding. */
+    readonly frame?: PublicKey;
     /** Present when this binding uses `remaining_accounts` (single `ixLet`). */
     readonly letRemaining?: readonly AccountMeta[];
 }
@@ -36,7 +38,7 @@ export type I64Binding = ScratchValue<"i64">;
 export type PubkeyBinding = ScratchValue<"pubkey">;
 /** Operand for `expr.*` combinators. */
 export type ExprInput<T extends IfxTy> = ScratchValue<T> | TypedExpr<T>;
-export declare function scratchValue<T extends IfxTy>(binding: LetBinding, ref: Value, letRemaining?: readonly AccountMeta[], knownTy?: T): ScratchValue<T>;
+export declare function scratchValue<T extends IfxTy>(binding: LetBinding, ref: Value, letRemaining?: readonly AccountMeta[], knownTy?: T, frame?: PublicKey): ScratchValue<T>;
 export declare function taggedExpr<T extends IfxTy>(ty: T, e: Expr): TypedExpr<T>;
 export declare function tyForIfxTy(t: IfxTy): ValueType;
 export declare function ifxTyFromValueType(ty: ValueType): IfxTy;

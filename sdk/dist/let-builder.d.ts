@@ -44,10 +44,15 @@ export declare class LetIxBuilder {
     /** `Frame.authority` (no remaining account). */
     frameAuthority(): ScratchValue<"pubkey">;
     /**
-     * Copy `source` from another Ifx Frame in this batch's remaining accounts.
-     * Type `T` comes from `source`, not the wire binding.
+     * Copy `source` from another Ifx Frame (planned by another `FrameScratch`).
+     * The foreign Frame pubkey, binding slot, and type `T` all come from `source`.
      */
-    foreignFrameValue<T extends IfxTy>(account: LetAccountInput, source: ScratchValue<T>): ScratchValue<T>;
+    foreignFrameValue<T extends IfxTy>(source: ScratchValue<T>): ScratchValue<T>;
+    /**
+     * Low-level escape hatch: copy raw `valueIndex` with known type `ty` from an external
+     * Ifx Frame whose planner is not in this process. Prefer {@link foreignFrameValue}.
+     */
+    foreignFrameValueAt<T extends IfxTy>(account: LetAccountInput, valueIndex: number, ty: T): ScratchValue<T>;
     /** Foreign Frame `generation`. */
     foreignFrameGeneration(account: LetAccountInput): ScratchValue<"u64">;
     /** Foreign Frame `index_count`. */

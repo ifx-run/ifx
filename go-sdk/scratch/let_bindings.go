@@ -105,14 +105,33 @@ func (s *FrameScratch) LetFrameAuthority() (typed.ScratchValue, error) {
 	return s.plan(binding.FrameAuthority(), nil)
 }
 
-// LetForeignFrameValue copies source from another Ifx Frame. Type comes from source, not the wire.
-// account must be that Frame and must not be this instruction's frame.
-func (s *FrameScratch) LetForeignFrameValue(account interface{}, source typed.ScratchValue) (typed.ScratchValue, error) {
+// LetForeignFrameValue copies source from another Ifx Frame (planned by another FrameScratch).
+// The foreign Frame pubkey, binding slot, and type all come from source.
+func (s *FrameScratch) LetForeignFrameValue(source typed.ScratchValue) (typed.ScratchValue, error) {
+	if source.Frame == "" {
+		return typed.ScratchValue{}, fmt.Errorf("LetForeignFrameValue requires a ScratchValue planned by another FrameScratch (missing source.Frame); for external frames use LetForeignFrameValueAt")
+	}
+	if source.Frame == s.Frame.String() {
+		return typed.ScratchValue{}, fmt.Errorf("LetForeignFrameValue cannot target the same Frame (on-chain ForeignFrameIsSelf)")
+	}
 	if source.Ty == "" {
-		return typed.ScratchValue{}, fmt.Errorf("foreignFrameValue requires a typed source ScratchValue")
+		return typed.ScratchValue{}, fmt.Errorf("LetForeignFrameValue requires a typed source ScratchValue")
+	}
+	meta := typed.AccountMeta{Pubkey: source.Frame}
+	return s.planWithTy(binding.ForeignFrameValueAt(0, source.Index), []typed.AccountMeta{meta}, source.Ty)
+}
+
+// LetForeignFrameValueAt is a low-level escape hatch to copy raw valueIndex with known type ty
+// from an external Ifx Frame whose planner is not in this process. Prefer LetForeignFrameValue.
+func (s *FrameScratch) LetForeignFrameValueAt(account interface{}, valueIndex uint8, ty typed.IfxTy) (typed.ScratchValue, error) {
+	if ty == "" {
+		return typed.ScratchValue{}, fmt.Errorf("LetForeignFrameValueAt requires a non-empty ty")
 	}
 	meta := toLetMeta(account)
-	return s.planWithTy(binding.ForeignFrameValueAt(0, source.Index), []typed.AccountMeta{meta}, source.Ty)
+	if meta.Pubkey == s.Frame.String() {
+		return typed.ScratchValue{}, fmt.Errorf("LetForeignFrameValueAt cannot target the same Frame (on-chain ForeignFrameIsSelf)")
+	}
+	return s.planWithTy(binding.ForeignFrameValueAt(0, valueIndex), []typed.AccountMeta{meta}, ty)
 }
 
 // LetForeignFrameGeneration reads a foreign Frame's generation.

@@ -25,11 +25,15 @@ exports.IFX_TYS = [
     "f64",
     "pubkey",
 ];
-function scratchValue(binding, ref, letRemaining, knownTy) {
-    const base = letRemaining === undefined
-        ? { binding, ref }
-        : { binding, ref, letRemaining };
-    return knownTy === undefined ? base : { ...base, __ifxTy: knownTy };
+function scratchValue(binding, ref, letRemaining, knownTy, frame) {
+    const base = {
+        binding,
+        ref,
+        ...(letRemaining !== undefined ? { letRemaining } : {}),
+        ...(knownTy !== undefined ? { __ifxTy: knownTy } : {}),
+        ...(frame !== undefined ? { frame } : {}),
+    };
+    return base;
 }
 function taggedExpr(ty, e) {
     return Object.assign(e, { __ifxTy: ty });

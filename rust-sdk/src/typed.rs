@@ -2,13 +2,15 @@
 
 use ifx_core::wire::{Expr, LetBinding, ValueType};
 use solana_sdk::instruction::AccountMeta;
+use solana_sdk::pubkey::Pubkey;
 
-/// One planned binding: wire `LetBinding`, assigned index, optional remaining accounts.
+/// One planned binding: wire `LetBinding`, assigned index, origin frame, optional remaining accounts.
 #[derive(Clone, Debug)]
 pub struct ScratchValue {
     pub binding: LetBinding,
     pub index: u8,
     pub ty: ValueType,
+    pub frame: Pubkey,
     pub remaining: Vec<AccountMeta>,
 }
 

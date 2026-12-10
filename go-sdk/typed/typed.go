@@ -34,6 +34,7 @@ type ScratchValue struct {
 	Binding   binding.Node
 	Index     uint8
 	Ty        IfxTy
+	Frame     string        // origin Frame pubkey (base58)
 	Remaining []AccountMeta // optional single-let remaining slice
 }
 

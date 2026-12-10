@@ -214,12 +214,29 @@ class FrameScratch {
         return this.plan(binding_1.binding.frameAuthority());
     }
     /**
-     * Copy `source` from another Ifx Frame.
-     * `source.ref.index` is that Frame's binding slot; `T` comes from `source`.
-     * `account` must be that Frame and must not be this instruction's `frame`.
+     * Copy `source` from another Ifx Frame (planned by another `FrameScratch`).
+     * The foreign Frame pubkey, binding slot, and type `T` all come from `source`.
+     * Rejects self-frame handles at plan time.
      */
-    letForeignFrameValue(account, source) {
-        return this.plan(binding_1.binding.foreignFrameValue(0, source.ref.index), [(0, let_account_1.toLetAccountMeta)(account)], scratchTy(source));
+    letForeignFrameValue(source) {
+        if (!source.frame) {
+            throw new Error("letForeignFrameValue requires a ScratchValue planned by another FrameScratch (missing source.frame); for external frames use letForeignFrameValueAt(frame, index, ty)");
+        }
+        if (source.frame.equals(this.frame)) {
+            throw new Error("letForeignFrameValue cannot target the same Frame (on-chain ForeignFrameIsSelf)");
+        }
+        return this.plan(binding_1.binding.foreignFrameValue(0, source.ref.index), [(0, let_account_1.toLetAccountMeta)(source.frame)], scratchTy(source));
+    }
+    /**
+     * Low-level escape hatch: copy raw `valueIndex` with known type `ty` from an external
+     * Ifx Frame whose planner is not in this process. Prefer {@link letForeignFrameValue}.
+     */
+    letForeignFrameValueAt(account, valueIndex, ty) {
+        const meta = (0, let_account_1.toLetAccountMeta)(account);
+        if (meta.pubkey.equals(this.frame)) {
+            throw new Error("letForeignFrameValueAt cannot target the same Frame (on-chain ForeignFrameIsSelf)");
+        }
+        return this.plan(binding_1.binding.foreignFrameValue(0, valueIndex), [meta], ty);
     }
     /** Foreign Frame `generation`. */
     letForeignFrameGeneration(account) {
@@ -416,7 +433,7 @@ class FrameScratch {
         this.cursor = endCursor;
         this.nextIndex += 1;
         this.indexTypes.set(bindingIndex, ty);
-        return (0, typed_1.scratchValue)(letBinding, { index: bindingIndex }, letRemaining, ty);
+        return (0, typed_1.scratchValue)(letBinding, { index: bindingIndex }, letRemaining, ty, this.frame);
     }
     /** @internal Used by {@link LetIxBuilder} and SPL helpers. */
     planAtRemainingIndex(letBinding, remainingAccountIndex, explicitTy) {

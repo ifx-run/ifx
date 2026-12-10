@@ -363,18 +363,49 @@ export class FrameScratch {
   }
 
   /**
-   * Copy `source` from another Ifx Frame.
-   * `source.ref.index` is that Frame's binding slot; `T` comes from `source`.
-   * `account` must be that Frame and must not be this instruction's `frame`.
+   * Copy `source` from another Ifx Frame (planned by another `FrameScratch`).
+   * The foreign Frame pubkey, binding slot, and type `T` all come from `source`.
+   * Rejects self-frame handles at plan time.
    */
   letForeignFrameValue<T extends IfxTy>(
-    account: LetAccountInput,
     source: ScratchValue<T>
   ): ScratchValue<T> {
+    if (!source.frame) {
+      throw new Error(
+        "letForeignFrameValue requires a ScratchValue planned by another FrameScratch (missing source.frame); for external frames use letForeignFrameValueAt(frame, index, ty)"
+      );
+    }
+    if (source.frame.equals(this.frame)) {
+      throw new Error(
+        "letForeignFrameValue cannot target the same Frame (on-chain ForeignFrameIsSelf)"
+      );
+    }
     return this.plan(
       binding.foreignFrameValue(0, source.ref.index),
-      [toLetAccountMeta(account)],
+      [toLetAccountMeta(source.frame)],
       scratchTy(source)
+    );
+  }
+
+  /**
+   * Low-level escape hatch: copy raw `valueIndex` with known type `ty` from an external
+   * Ifx Frame whose planner is not in this process. Prefer {@link letForeignFrameValue}.
+   */
+  letForeignFrameValueAt<T extends IfxTy>(
+    account: LetAccountInput,
+    valueIndex: number,
+    ty: T
+  ): ScratchValue<T> {
+    const meta = toLetAccountMeta(account);
+    if (meta.pubkey.equals(this.frame)) {
+      throw new Error(
+        "letForeignFrameValueAt cannot target the same Frame (on-chain ForeignFrameIsSelf)"
+      );
+    }
+    return this.plan(
+      binding.foreignFrameValue(0, valueIndex),
+      [meta],
+      ty
     );
   }
 
@@ -675,7 +706,8 @@ export class FrameScratch {
       letBinding,
       { index: bindingIndex },
       letRemaining,
-      ty
+      ty,
+      this.frame
     );
   }
 

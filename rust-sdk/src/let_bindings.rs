@@ -71,14 +71,42 @@ impl FrameScratch {
         self.plan(LetBinding::FrameAuthority, &[])
     }
 
-    /// Copy `value_index` from another Ifx Frame. `ty` is the source tape type (not on the wire).
-    /// `account` must be that Frame and must not be this instruction's frame.
-    pub fn plan_foreign_frame_value(
+    /// Copy `source` from another Ifx Frame (planned by another `FrameScratch`).
+    /// The foreign Frame pubkey, binding slot, and type all come from `source`.
+    pub fn let_foreign_frame_value(
+        &mut self,
+        source: &ScratchValue,
+    ) -> Result<ScratchValue, ScratchError> {
+        if source.frame == self.frame {
+            return Err(ScratchError::BindingType(
+                "let_foreign_frame_value cannot target the same Frame (on-chain ForeignFrameIsSelf)"
+                    .into(),
+            ));
+        }
+        self.plan_typed(
+            LetBinding::ForeignFrameValue {
+                account_index: 0,
+                value_index: source.index,
+            },
+            &[readonly_meta(source.frame)],
+            source.ty,
+        )
+    }
+
+    /// Low-level escape hatch: copy raw `value_index` with known type `ty` from an external
+    /// Ifx Frame whose planner is not in this process. Prefer [`Self::let_foreign_frame_value`].
+    pub fn let_foreign_frame_value_at(
         &mut self,
         account: Pubkey,
         value_index: u8,
         ty: ValueType,
     ) -> Result<ScratchValue, ScratchError> {
+        if account == self.frame {
+            return Err(ScratchError::BindingType(
+                "let_foreign_frame_value_at cannot target the same Frame (on-chain ForeignFrameIsSelf)"
+                    .into(),
+            ));
+        }
         self.plan_typed(
             LetBinding::ForeignFrameValue {
                 account_index: 0,

@@ -1,5 +1,5 @@
 import type { Expr, LetBinding, Value, ValueType } from "./types";
-import type { AccountMeta } from "@solana/web3.js";
+import type { AccountMeta, PublicKey } from "@solana/web3.js";
 import { Ty } from "./ty";
 
 /** Compile-time Ifx value kind (mirrors on-chain `ValueType` keys). */
@@ -50,6 +50,8 @@ export interface ScratchValue<T extends IfxTy = IfxTy> {
   readonly __ifxTy?: T;
   binding: LetBinding;
   ref: Value;
+  /** Origin Frame account that planned this binding. */
+  readonly frame?: PublicKey;
   /** Present when this binding uses `remaining_accounts` (single `ixLet`). */
   readonly letRemaining?: readonly AccountMeta[];
 }
@@ -82,13 +84,17 @@ export function scratchValue<T extends IfxTy>(
   binding: LetBinding,
   ref: Value,
   letRemaining?: readonly AccountMeta[],
-  knownTy?: T
+  knownTy?: T,
+  frame?: PublicKey
 ): ScratchValue<T> {
-  const base =
-    letRemaining === undefined
-      ? { binding, ref }
-      : { binding, ref, letRemaining };
-  return knownTy === undefined ? base : { ...base, __ifxTy: knownTy };
+  const base: ScratchValue<T> = {
+    binding,
+    ref,
+    ...(letRemaining !== undefined ? { letRemaining } : {}),
+    ...(knownTy !== undefined ? { __ifxTy: knownTy } : {}),
+    ...(frame !== undefined ? { frame } : {}),
+  };
+  return base;
 }
 
 export function taggedExpr<T extends IfxTy>(ty: T, e: Expr): TypedExpr<T> {

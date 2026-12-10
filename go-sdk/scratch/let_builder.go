@@ -119,13 +119,38 @@ func (b *LetBuilder) FrameAuthority() (typed.ScratchValue, error) {
 	return b.push(sv), nil
 }
 
-// ForeignFrameValue copies source from another Ifx Frame in this batch. Type comes from source.
-func (b *LetBuilder) ForeignFrameValue(account interface{}, source typed.ScratchValue) (typed.ScratchValue, error) {
+// ForeignFrameValue copies source from another Ifx Frame (planned by another FrameScratch).
+// The foreign Frame pubkey, binding slot, and type all come from source.
+func (b *LetBuilder) ForeignFrameValue(source typed.ScratchValue) (typed.ScratchValue, error) {
+	if source.Frame == "" {
+		return typed.ScratchValue{}, fmt.Errorf("ForeignFrameValue requires a ScratchValue planned by another FrameScratch (missing source.Frame); for external frames use ForeignFrameValueAt")
+	}
+	if source.Frame == b.scratch.Frame.String() {
+		return typed.ScratchValue{}, fmt.Errorf("ForeignFrameValue cannot target the same Frame (on-chain ForeignFrameIsSelf)")
+	}
 	if source.Ty == "" {
-		return typed.ScratchValue{}, fmt.Errorf("foreignFrameValue requires a typed source ScratchValue")
+		return typed.ScratchValue{}, fmt.Errorf("ForeignFrameValue requires a typed source ScratchValue")
+	}
+	i := b.AccountIndex(typed.AccountMeta{Pubkey: source.Frame})
+	sv, err := b.scratch.planWithTy(binding.ForeignFrameValueAt(uint8(i), source.Index), nil, source.Ty)
+	if err != nil {
+		return typed.ScratchValue{}, err
+	}
+	return b.push(sv), nil
+}
+
+// ForeignFrameValueAt is a low-level escape hatch to copy raw valueIndex with known type ty
+// from an external Ifx Frame whose planner is not in this process. Prefer ForeignFrameValue.
+func (b *LetBuilder) ForeignFrameValueAt(account interface{}, valueIndex uint8, ty typed.IfxTy) (typed.ScratchValue, error) {
+	if ty == "" {
+		return typed.ScratchValue{}, fmt.Errorf("ForeignFrameValueAt requires a non-empty ty")
+	}
+	meta := toLetMeta(account)
+	if meta.Pubkey == b.scratch.Frame.String() {
+		return typed.ScratchValue{}, fmt.Errorf("ForeignFrameValueAt cannot target the same Frame (on-chain ForeignFrameIsSelf)")
 	}
 	i := b.AccountIndex(account)
-	sv, err := b.scratch.planWithTy(binding.ForeignFrameValueAt(uint8(i), source.Index), nil, source.Ty)
+	sv, err := b.scratch.planWithTy(binding.ForeignFrameValueAt(uint8(i), valueIndex), nil, ty)
 	if err != nil {
 		return typed.ScratchValue{}, err
 	}

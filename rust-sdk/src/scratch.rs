@@ -291,6 +291,7 @@ impl FrameScratch {
             binding,
             index: binding_index,
             ty,
+            frame: self.frame,
             remaining: let_remaining.to_vec(),
         })
     }

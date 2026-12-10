@@ -30,8 +30,7 @@ pub fn infer_binding_ty(
         LetBinding::Eval { expr } => infer_expr_ty(&PlannerCtx { index_types }, expr)
             .map_err(|e| ScratchError::BindingType(format!("eval type: {e:?}"))),
         LetBinding::ForeignFrameValue { .. } => Err(ScratchError::BindingType(
-            "ForeignFrameValue type is not on the wire; pass ValueType to plan_foreign_frame_value"
-                .into(),
+            "ForeignFrameValue type is not on the wire; use let_foreign_frame_value(&source) or let_foreign_frame_value_at(frame, index, ty)".into(),
         )),
         other => Ok(other.value_type()),
     }

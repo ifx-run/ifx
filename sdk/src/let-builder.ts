@@ -161,24 +161,58 @@ export class LetIxBuilder {
   }
 
   /**
-   * Copy `source` from another Ifx Frame in this batch's remaining accounts.
-   * Type `T` comes from `source`, not the wire binding.
+   * Copy `source` from another Ifx Frame (planned by another `FrameScratch`).
+   * The foreign Frame pubkey, binding slot, and type `T` all come from `source`.
    */
   foreignFrameValue<T extends IfxTy>(
-    account: LetAccountInput,
     source: ScratchValue<T>
   ): ScratchValue<T> {
+    if (!source.frame) {
+      throw new Error(
+        "foreignFrameValue requires a ScratchValue planned by another FrameScratch (missing source.frame); for external frames use foreignFrameValueAt(frame, index, ty)"
+      );
+    }
+    if (source.frame.equals(this.scratch.frame)) {
+      throw new Error(
+        "foreignFrameValue cannot target the same Frame (on-chain ForeignFrameIsSelf)"
+      );
+    }
     if (source.__ifxTy === undefined) {
       throw new Error(
         "foreignFrameValue requires a typed ScratchValue (plan the source with let* first)"
       );
     }
-    const idx = this.accountIndex(account);
+    const idx = this.accountIndex(source.frame);
     return this.push(
       this.scratch.planAtRemainingIndex(
         binding.foreignFrameValue(0, source.ref.index),
         idx,
         source.__ifxTy
+      )
+    );
+  }
+
+  /**
+   * Low-level escape hatch: copy raw `valueIndex` with known type `ty` from an external
+   * Ifx Frame whose planner is not in this process. Prefer {@link foreignFrameValue}.
+   */
+  foreignFrameValueAt<T extends IfxTy>(
+    account: LetAccountInput,
+    valueIndex: number,
+    ty: T
+  ): ScratchValue<T> {
+    const meta = toLetAccountMeta(account);
+    if (meta.pubkey.equals(this.scratch.frame)) {
+      throw new Error(
+        "foreignFrameValueAt cannot target the same Frame (on-chain ForeignFrameIsSelf)"
+      );
+    }
+    const idx = this.accountIndex(meta);
+    return this.push(
+      this.scratch.planAtRemainingIndex(
+        binding.foreignFrameValue(0, valueIndex),
+        idx,
+        ty
       )
     );
   }

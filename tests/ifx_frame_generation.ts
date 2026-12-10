@@ -130,4 +130,52 @@ describe("ifx frame generation", () => {
     expect(after.readU64(gen)).to.equal(1n);
     expect(after.indexCount).to.equal(2);
   });
+
+  it("foreignFrameValue copies a value from another Frame by handle (and rejects self)", async () => {
+    const { scratch: scratchA, ixCreate: ixCreateA, frame: frameA } = planLocalFrame({
+      payer: provider.wallet.publicKey,
+      frameId: randomFrameId(),
+      authority: provider.wallet.publicKey,
+      tapeLen: 512,
+    });
+    const { scratch: scratchB, ixCreate: ixCreateB } = planLocalFrame({
+      payer: provider.wallet.publicKey,
+      frameId: randomFrameId(),
+      authority: provider.wallet.publicKey,
+      tapeLen: 512,
+    });
+    await sendAndConfirm(provider, LABEL_SETUP_CREATE_FRAME, ixCreateA, ixCreateB);
+
+    const resetA = scratchA.ixReset();
+    const valA = scratchA.letConstU64(99_001);
+
+    const resetB = scratchB.ixReset();
+    // Self-frame handle is rejected at plan time.
+    const selfValB = scratchB.letConstU64(7);
+    expect(() => scratchB.letForeignFrameValue(selfValB)).to.throw(/ForeignFrameIsSelf/);
+    expect(() => scratchB.letForeignFrameValueAt(scratchB.frame, 0, "u64")).to.throw(
+      /ForeignFrameIsSelf/
+    );
+
+    const lbB = scratchB.letBuilder();
+    const copiedByHandle = lbB.foreignFrameValue(valA);
+    const copiedAt = lbB.foreignFrameValueAt(frameA, 0, "u64");
+    const sum = lbB.letEval(expr.add(copiedByHandle, copiedAt));
+
+    await sendAndConfirm(
+      provider,
+      "ifx · Frame A write → Frame B foreignFrameValue(valA) + foreignFrameValueAt",
+      resetA,
+      scratchA.ixLet(valA),
+      resetB,
+      scratchB.ixLet(selfValB),
+      lbB.buildIx(),
+      scratchB.ixAssert(expr.eq(sum, expr.u64(198_002)))
+    );
+
+    const snapB = await scratchB.fetchDecodedFrame(provider.connection);
+    expect(snapB.readU64(copiedByHandle)).to.equal(99_001n);
+    expect(snapB.readU64(copiedAt)).to.equal(99_001n);
+    expect(snapB.readU64(sum)).to.equal(198_002n);
+  });
 });

@@ -100,11 +100,16 @@ export declare class FrameScratch {
     /** `Frame.authority` (no remaining account). */
     letFrameAuthority(): ScratchValue<"pubkey">;
     /**
-     * Copy `source` from another Ifx Frame.
-     * `source.ref.index` is that Frame's binding slot; `T` comes from `source`.
-     * `account` must be that Frame and must not be this instruction's `frame`.
+     * Copy `source` from another Ifx Frame (planned by another `FrameScratch`).
+     * The foreign Frame pubkey, binding slot, and type `T` all come from `source`.
+     * Rejects self-frame handles at plan time.
      */
-    letForeignFrameValue<T extends IfxTy>(account: LetAccountInput, source: ScratchValue<T>): ScratchValue<T>;
+    letForeignFrameValue<T extends IfxTy>(source: ScratchValue<T>): ScratchValue<T>;
+    /**
+     * Low-level escape hatch: copy raw `valueIndex` with known type `ty` from an external
+     * Ifx Frame whose planner is not in this process. Prefer {@link letForeignFrameValue}.
+     */
+    letForeignFrameValueAt<T extends IfxTy>(account: LetAccountInput, valueIndex: number, ty: T): ScratchValue<T>;
     /** Foreign Frame `generation`. */
     letForeignFrameGeneration(account: LetAccountInput): ScratchValue<"u64">;
     /** Foreign Frame `index_count`. */

@@ -148,6 +148,7 @@ mod tests {
             },
             index: 0,
             ty: ValueType::U64,
+            frame: Pubkey::default(),
             remaining: vec![],
         };
         assert_eq!(dec.read_u64(&sv).unwrap(), 1);

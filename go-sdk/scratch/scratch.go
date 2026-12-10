@@ -327,6 +327,7 @@ func (s *FrameScratch) planWithTy(b binding.Node, letRemaining []typed.AccountMe
 		Binding:   b,
 		Index:     bindingIndex,
 		Ty:        ty,
+		Frame:     s.Frame.String(),
 		Remaining: letRemaining,
 	}, nil
 }

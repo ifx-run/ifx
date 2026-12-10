@@ -130,13 +130,44 @@ impl<'a> LetBuilder<'a> {
         Ok(self.push(sv))
     }
 
-    /// Copy `value_index` from another Ifx Frame. `ty` is the source tape type.
+    /// Copy `source` from another Ifx Frame (planned by another `FrameScratch`).
+    /// The foreign Frame pubkey, binding slot, and type all come from `source`.
     pub fn foreign_frame_value(
+        &mut self,
+        source: &ScratchValue,
+    ) -> Result<ScratchValue, ScratchError> {
+        if source.frame == self.scratch.frame {
+            return Err(ScratchError::BindingType(
+                "foreign_frame_value cannot target the same Frame (on-chain ForeignFrameIsSelf)"
+                    .into(),
+            ));
+        }
+        let idx = self.account_index(source.frame);
+        let sv = self.scratch.plan_typed(
+            LetBinding::ForeignFrameValue {
+                account_index: idx,
+                value_index: source.index,
+            },
+            &[],
+            source.ty,
+        )?;
+        Ok(self.push(sv))
+    }
+
+    /// Low-level escape hatch: copy raw `value_index` with known type `ty` from an external
+    /// Ifx Frame whose planner is not in this process. Prefer [`Self::foreign_frame_value`].
+    pub fn foreign_frame_value_at(
         &mut self,
         account: Pubkey,
         value_index: u8,
         ty: ValueType,
     ) -> Result<ScratchValue, ScratchError> {
+        if account == self.scratch.frame {
+            return Err(ScratchError::BindingType(
+                "foreign_frame_value_at cannot target the same Frame (on-chain ForeignFrameIsSelf)"
+                    .into(),
+            ));
+        }
         let idx = self.account_index(account);
         let sv = self.scratch.plan_typed(
             LetBinding::ForeignFrameValue {
@@ -205,5 +236,42 @@ impl<'a> LetBuilder<'a> {
     pub fn build_ix(&mut self) -> Result<Instruction, ScratchError> {
         let fin = self.finish();
         self.scratch.ix_let_batch(&fin.bindings, &fin.remaining)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::constants::IFX_LOCALNET_PROGRAM_ID;
+
+    #[test]
+    fn foreign_frame_value_handle_and_at() {
+        let frame_a = Pubkey::new_unique();
+        let frame_b = Pubkey::new_unique();
+        let authority = Pubkey::new_unique();
+        let mut s_a = FrameScratch::new(frame_a, Some(512), Some(IFX_LOCALNET_PROGRAM_ID), authority);
+        let mut s_b = FrameScratch::new(frame_b, Some(512), Some(IFX_LOCALNET_PROGRAM_ID), authority);
+
+        let val_a = s_a.let_const_u64(42).unwrap();
+        assert_eq!(val_a.frame, frame_a);
+
+        // Self-frame rejection.
+        let self_b = s_b.let_const_u64(7).unwrap();
+        assert!(s_b.let_foreign_frame_value(&self_b).is_err());
+        assert!(s_b
+            .let_foreign_frame_value_at(frame_b, 0, ValueType::U64)
+            .is_err());
+
+        // Cross-frame handle and explicit _at escape hatch.
+        let mut lb = s_b.let_builder();
+        let v1 = lb.foreign_frame_value(&val_a).unwrap();
+        let v2 = lb
+            .foreign_frame_value_at(frame_a, 0, ValueType::U64)
+            .unwrap();
+        assert_eq!(v1.ty, ValueType::U64);
+        assert_eq!(v2.ty, ValueType::U64);
+        let fin = lb.finish();
+        assert_eq!(fin.remaining.len(), 1);
+        assert_eq!(fin.remaining[0].pubkey, frame_a);
     }
 }
