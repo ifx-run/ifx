@@ -10,6 +10,7 @@ Review **after** implementing. Spec and procedure: [SKILL.md](SKILL.md).
 - [ ] No two `ifx_let` back-to-back (merge via `letBuilder`)
 - [ ] `ixReset` first on every business tx; public Frame + `tapeLen: 1024`
 - [ ] Cluster `programId` set (devnet is not the npm default)
+- [ ] No hand-written binding index anywhere (`expr.ref(n)`, `Ref(n)`, `expr::r`, `.index` / `.Index`); values are passed as handles from `let*` / `letEval`
 - [ ] CPI: structured vs raw vs `tx.add`; no empty patches
 - [ ] No Ifx write ix in `if_else` arms (`reset` / `let` / `close` / `create` / `let_patched_cpi`)
 - [ ] CPI return data captured with `ifx_let_patched_cpi`, not a later `ifx_let`
@@ -33,6 +34,9 @@ Review **after** implementing. Spec and procedure: [SKILL.md](SKILL.md).
 | Fetch Frame in production | Transaction logs |
 | Auto-compile v1 on oversize | Suggest; wait; they set v1 CU + loaded-accounts-data-size |
 | Hand-serialize `0x81` in Ifx SDK | Out of SDK scope |
+| Hard-code a tape slot (`expr.ref(2)`, `Ref(2)`, `sv.index`) | Pass the handle from the `let` that produced it; re-run the same planner if you lost it |
+| Copy a slot number from another file or from logs | Same — the number is only valid for that exact `let` sequence |
+| Read clock / rent / frame generation via an extra `let` | Ambient `Expr` in `ixAssert` / CPI patch (0.2.0) |
 
 ## CPI
 

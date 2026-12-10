@@ -11,7 +11,7 @@ Design and implementation docs live here. The repo root [README.md](../README.md
 | [implementation.md](./implementation.md) | Integrators | Instructions, types, limits |
 | [rust-integration.md](./rust-integration.md) | Rust / Anchor integrators | CPI, wire encoding, SDK vs program crate |
 | [typed-let-bindings.md](./typed-let-bindings.md) | Integrators | `LetBinding` opcode registry (tags 0–72) |
-| [errors.md](./errors.md) | Integrators | Anchor error codes 6000–6035 |
+| [errors.md](./errors.md) | Integrators | Anchor error codes 6000–6045 |
 | [debugging.md](./debugging.md) | Integrators | Program log pseudocode format |
 | [bundles.md](./bundles.md) | Integrators | Multi-tx ordering; Jito bundle patterns |
 | [frame-memory-index.md](./frame-memory-index.md) | Architecture | Frame index addressing (shipped); vs temporary early prototype |

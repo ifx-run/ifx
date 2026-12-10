@@ -51,8 +51,8 @@ pub fn plan_sponsored_buy_instructions(
     let mut let_ata = scratch.let_builder();
     let ata_lamports_after_create = let_ata.lamports(user_ata)?;
     let ata_cost = let_ata.let_eval(expr::sub(
-        expr::r(&ata_lamports_after_create),
-        expr::r(&ata_lamports_baseline),
+        &ata_lamports_after_create,
+        &ata_lamports_baseline,
     ))?;
     out.push(let_ata.build_ix()?);
 
@@ -65,15 +65,15 @@ pub fn plan_sponsored_buy_instructions(
     let mut let_post_swap = scratch.let_builder();
     let user_lamports_after_swap = let_post_swap.lamports(user)?;
     let settle = let_post_swap.let_eval(expr::add(
-        expr::r(&ata_cost),
+        &ata_cost,
         expr::u64(tx_sig_fee),
     ))?;
     let buy_lamports = let_post_swap.let_eval(expr::sub(
         expr::sub(
-            expr::r(&user_lamports_after_swap),
-            expr::r(&user_lamports_baseline),
+            &user_lamports_after_swap,
+            &user_lamports_baseline,
         ),
-        expr::r(&settle),
+        &settle,
     ))?;
     out.push(let_post_swap.build_ix()?);
 

@@ -148,7 +148,7 @@ See [`examples/README.md`](./examples/README.md): minimal frame, dust destroy, t
 
 ## Errors
 
-Match on-chain codes with `errors.MessageIncludes` — [error reference](../docs/errors.md) (6000–6035).
+Match on-chain codes with `errors.MessageIncludes` — [error reference](../docs/errors.md) (6000–6045).
 
 ## Program IDs
 

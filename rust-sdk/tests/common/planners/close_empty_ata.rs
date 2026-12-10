@@ -49,7 +49,7 @@ pub fn plan_close_empty_ata_instructions(
 
     let if_else_ix = scratch.ix_if_else(
         &args(
-            expr::is_zero(expr::r(&amount)),
+            expr::is_zero(&amount),
             cpi(close_built.cpi.clone()),
             skip(),
         ),

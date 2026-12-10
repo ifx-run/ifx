@@ -96,18 +96,18 @@ pub fn plan_personal_amm_swap_instructions(
     let reserve_token_a = batch.spl_token_amount(accounts.pool_token_a_ata)?;
     let reserve_token_b = batch.spl_token_amount(accounts.pool_token_b_ata)?;
     let amount_in = batch.let_const_u64(params.amount_in)?;
-    let x_plus_dx = batch.let_eval(expr::add(expr::r(&reserve_token_a), expr::r(&amount_in)))?;
+    let x_plus_dx = batch.let_eval(expr::add(&reserve_token_a, &amount_in))?;
     let amount_out_gross = batch.let_eval(expr::mul_div_floor(
-        expr::as_u128(expr::r(&reserve_token_b)),
-        expr::as_u128(expr::r(&amount_in)),
-        expr::as_u128(expr::r(&x_plus_dx)),
+        expr::as_u128(&reserve_token_b),
+        expr::as_u128(&amount_in),
+        expr::as_u128(&x_plus_dx),
     ))?;
-    let amount_out_gross_u64 = batch.let_eval(expr::as_u64(expr::r(&amount_out_gross)))?;
+    let amount_out_gross_u64 = batch.let_eval(expr::as_u64(&amount_out_gross))?;
     let amount_out = if fee_bps == 0 {
         amount_out_gross_u64.clone()
     } else {
         batch.let_eval(expr::bps_mul_floor(
-            expr::r(&amount_out_gross_u64),
+            &amount_out_gross_u64,
             expr::u16((BPS_DENOM - fee_bps) as u16),
         ))?
     };

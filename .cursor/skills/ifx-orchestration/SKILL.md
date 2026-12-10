@@ -16,7 +16,7 @@ Ifx is an **on-chain** program. SDKs only encode IR. Branches run at execution (
 
 **Use Ifx** when an amount or branch depends on mid-tx chain state, or CPI `data` must be patched from a `let`. **Do not** if every field is known at build (`tx.add`) or you need durable app state (Frame is scratch).
 
-Pin **`@ifx-run/sdk@0.2.0`** / `ifx-sdk@0.2.0` / `go-sdk@v0.2.0`. Mainnet **is** deployed. npm default `programId` = **mainnet**, not devnet. `ifx_let_patched_cpi` (disc 8) needs program **`ifx` / `ifx-core` 0.2.0** on that cluster. Program, `ifx-core`, IDL, and the three SDKs share one version.
+Pin **`@ifx-run/sdk@0.2.0`** / `ifx-sdk@0.2.0` / `go-sdk@v0.2.0`. Mainnet **is** deployed (`ifxmwWVV…`). npm default `programId` = **mainnet**, not devnet. Program, `ifx-core`, IDL, and the three SDKs share one version. `ifx_let_patched_cpi` (disc 8) exists since 0.1.4; 0.2.0 adds ambient `Expr` (clock / rent / frame generation / authority), `ForeignFrame*` lets, and `ifx_close_frame` `destination`.
 
 ## Hard gates — stop and ask
 
@@ -24,6 +24,36 @@ Pin **`@ifx-run/sdk@0.2.0`** / `ifx-sdk@0.2.0` / `go-sdk@v0.2.0`. Mainnet **is**
 2. **Template catalog.** Closed set of named txs and each ix list — **before** writing builder bodies.
 
 Do not freeze hop-2 / repay / fee at quote time to fit 1232 B (TOCTOU). Smaller packet = **another template**, not a branch.
+
+## Variable handles — never touch `index`
+
+**99% of integrations never handle a binding index.** `let*` / `letBuilder` / `letEval` / `ixLetPatchedCpi` return a **handle** (`ScratchValue`). Pass that handle everywhere a value is needed: `expr.*` / `expr::*` / `expr.*` operands, `ixAssert` / `ixIfElse` conditions, `rawCpiPatch` / `structuredCpiPatch`, `ixLet`, `letEval`, `foreignFrameValue`.
+
+Why: a slot number is only valid for one exact sequence of `let`s since the last `ixReset`. Adding, removing, or reordering a `let` shifts every later slot, and a hard-coded index then reads the wrong value **silently** — the program only checks the type, so the tx still succeeds.
+
+| Don't | Do |
+|-------|----|
+| TS `expr.ref(0)`, `expr.value(0)`, `sv.ref.index`, `sv.index` | Pass `sv` itself: `expr.sub(a, b)`, `expr.nonZero(sv)` |
+| Go `expr.Ref(0)`, `sv.Index`, `expr.Ref(sv.Index)` | Pass `sv`: `expr.Sub(a, b)`, `expr.NonZero(sv)` |
+| Rust `sv.index`, `Value { index }`, `expr::r(&sv)` (legacy) | Pass `&sv`: `expr::sub(&a, &b)`, `expr::non_zero(&sv)` |
+| Counting tape slots by hand, or copying a slot number from another file | Re-run the same planner (same template) to get the handle again |
+| Hard-coding slot numbers in `ifx_let_patched_cpi` offsets | `{ ty, offset }` offsets are **byte** offsets into return data, not binding indices — fine, but use `ty.size()` and the CPI's documented layout |
+
+**Allowed exceptions (rare, ask the developer first):** SDK wire/codec tests and golden vectors; `ifx-core`-level tooling. For reading another Frame, use the other Frame's handle from the planner that wrote it (`foreignFrameValue(frame, sv)` in TS; `ForeignFrameGeneration(account)` in Go; `foreign_frame_generation(account)` in Rust). Rust `foreign_frame_value(account, value_index, ty)` still takes a raw slot — treat it as the exception, not the pattern.
+
+## 0.2.0 ambient values (no `let` needed)
+
+Read chain/Frame context directly inside an `Expr`; do not persist it to the tape unless a later `let`/CPI needs it:
+
+| Value | TS | Go | Rust |
+|-------|----|----|------|
+| Unix time | `expr.sysvarClockUnixTimestamp()` | `expr.SysvarClockUnixTimestamp()` | `expr::sysvar_clock_unix_timestamp()` |
+| Rent min balance (`data_len` must be `U32`) | `expr.sysvarRentMinimumBalance(expr.u32(n))` | `expr.SysvarRentMinimumBalance(expr.U32(n))` | `expr::sysvar_rent_minimum_balance(expr::u32(n))` |
+| Frame generation | `expr.frameGeneration()` | `expr.FrameGeneration()` | `expr::frame_generation()` |
+
+Example: expiry guard on an `advanceNonce` tx — `ixAssert(expr.lt(expr.sysvarClockUnixTimestamp(), expr.i64(DEADLINE)))`. Any Frame account can serve as the guard target; the Frame's data is not used.
+
+Close with a custom refund account: TS `ixCloseFrame(authority, { destination })`; Go `IxCloseFrame(authority, destination)`; Rust `build_ix_close_frame(frame, authority, destination, opts)` (`ix_close(authority)` refunds `authority`). The authority still signs.
 
 ## Procedure
 
@@ -119,6 +149,7 @@ Set `programId` on `FrameScratch`. Go: only on scratch (no per-ix override).
 - Implement a builder before the documented ix list is **confirmed**
 - `if (feat)` add/remove ixs or Ifx `let`/CPI/`if_else` in one builder
 - Two adjacent `ifx_let`; empty-patch `ifx_patched_cpi`; hand-built `Expr`
+- Hand-written binding indices (`expr.ref(n)`, `expr.value(n)`, `Ref(n)`, `expr::r`, `.index` / `.Index`) — pass the handle (see [Variable handles](#variable-handles--never-touch-index))
 - Mix `create_frame` into the business tx; Frame tape as app state; fetch Frame in production
 - Auto v1 or auto Jito because the packet is large; freeze amounts to fit 1232 B
 - Hand-serialize v1 (`0x81`) in the Ifx SDK

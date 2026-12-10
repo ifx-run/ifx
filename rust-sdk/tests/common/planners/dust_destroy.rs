@@ -47,7 +47,7 @@ pub fn plan_dust_destroy_instructions(
     let decimals = b.spl_token2022_mint_decimals(mint)?;
     out.push(b.build_ix()?);
 
-    let dust = expr::lt(expr::r(&amount), expr::u64(DUST_THRESHOLD_RAW));
+    let dust = expr::lt(&amount, expr::u64(DUST_THRESHOLD_RAW));
 
     let burn_tpl = burn_checked_instruction(token_account, mint, owner, owner_signer);
     let burn_built = build_raw_cpi(
@@ -59,7 +59,7 @@ pub fn plan_dust_destroy_instructions(
     )?;
     out.push(scratch.ix_if_else(
         &args(
-            expr::and(dust.clone(), expr::non_zero(expr::r(&amount))),
+            expr::and(dust.clone(), expr::non_zero(&amount)),
             cpi(burn_built.cpi.clone()),
             skip(),
         ),
@@ -70,7 +70,7 @@ pub fn plan_dust_destroy_instructions(
     let harvest_built = build_static_cpi(&harvest_tpl)?;
     out.push(scratch.ix_if_else(
         &args(
-            expr::and(dust.clone(), expr::non_zero(expr::r(&withheld))),
+            expr::and(dust.clone(), expr::non_zero(&withheld)),
             cpi(harvest_built.cpi.clone()),
             skip(),
         ),

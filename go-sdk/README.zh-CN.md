@@ -301,7 +301,7 @@ Dust 集成测试在 Go 内创建 TransferFee mint fixture（`integration/dust_f
 
 ## 错误处理
 
-链上失败时解析 logs，用 `errors.MessageIncludes(logs, errors.AssertFailed)` 等匹配 [Ifx 错误码](../docs/errors.zh-CN.md)（6000–6035）。规划阶段（tape 满、类型不匹配）在提交前由 SDK 返回 Go `error`。
+链上失败时解析 logs，用 `errors.MessageIncludes(logs, errors.AssertFailed)` 等匹配 [Ifx 错误码](../docs/errors.zh-CN.md)（6000–6045）。规划阶段（tape 满、类型不匹配）在提交前由 SDK 返回 Go `error`。
 
 ## Program ID
 

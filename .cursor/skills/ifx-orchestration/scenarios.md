@@ -78,6 +78,6 @@ Ifx does **not** send bundles. Router chooses **legacy / Jito / both**. Ifx stay
 
 | | Pattern 1 (default) | Pattern 2 | Pattern 3 (lab) |
 |--|---------------------|-----------|-----------------|
-| Ifx | business tx only | + `ixClose` in last tx | `ixReset` only in first |
+| Ifx | business tx only | + `ixCloseFrame` (TS) / `IxCloseFrame` (Go) / `ix_close` (Rust) in last tx | `ixReset` only in first |
 | Reset | every Ifx tx | last does not reset | later txs omit reset |
 | `bundle_id` | not a land guarantee | same | same |

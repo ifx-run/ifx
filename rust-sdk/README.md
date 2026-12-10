@@ -77,7 +77,7 @@ let mut s = plan.scratch;
 let reset_ix = s.ix_reset();
 let target = s.let_const_u64(10)?;
 let let_ix = s.ix_let_single(&target)?;
-let assert_ix = s.ix_assert(&expr::non_zero(expr::r(&target)))?;
+let assert_ix = s.ix_assert(&expr::non_zero(&target))?;
 // Assemble the transaction, then paste base64 or base58 of its bytes at
 // https://ifx.run/explorer to read each Ifx instruction. Signing is optional.
 ```
@@ -90,7 +90,7 @@ Confirm behavior via **Ifx transaction logs** (conditions, CPI arms, patch offse
 
 ## Single vs multi binding
 
-**Single:** `s.let_lamports(user)?` → `s.ix_let_single(&sv)?` → later `expr::r(&sv)`.
+**Single:** `s.let_lamports(user)?` → `s.ix_let_single(&sv)?` → later pass `&sv` straight into `expr::*` (e.g. `expr::add(&sv, expr::u64(1))`) — no `expr::r`, no `.index`.
 
 **Multi:** `s.let_builder()` → several `lamports` / `spl_token_amount` / … → `b.build_ix()?` (remaining deduped).
 
@@ -137,7 +137,7 @@ See [`examples/README.md`](./examples/README.md) — reference planners under `t
 
 ## Errors
 
-On-chain codes surface as transaction failures; match messages with [error reference](../docs/errors.md) (6000–6035). Client-side planning errors: `ScratchError`.
+On-chain codes surface as transaction failures; match messages with [error reference](../docs/errors.md) (6000–6045). Client-side planning errors: `ScratchError`.
 
 ## Program IDs
 

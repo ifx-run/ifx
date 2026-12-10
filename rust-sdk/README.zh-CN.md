@@ -77,7 +77,7 @@ let mut s = plan.scratch;
 let reset_ix = s.ix_reset();
 let target = s.let_const_u64(10)?;
 let let_ix = s.ix_let_single(&target)?;
-let assert_ix = s.ix_assert(&expr::non_zero(expr::r(&target)))?;
+let assert_ix = s.ix_assert(&expr::non_zero(&target))?;
 // 组装交易后，把字节的 base64 或 base58 贴到
 // https://ifx.run/explorer 查看每条 Ifx 指令。可以不签名。
 ```
@@ -90,7 +90,7 @@ let assert_ix = s.ix_assert(&expr::non_zero(expr::r(&target)))?;
 
 ## 单 binding vs 多 binding
 
-**单 binding：** `s.let_lamports(user)?` → `s.ix_let_single(&sv)?` → 后续 `expr::r(&sv)`。
+**单 binding：** `s.let_lamports(user)?` → `s.ix_let_single(&sv)?` → 后续直接把 `&sv` 传给 `expr::*`（如 `expr::add(&sv, expr::u64(1))`），无需 `expr::r`，也不要读 `.index`。
 
 **多 binding：** `s.let_builder()` → 多个 `lamports` / `spl_token_amount` / … → `b.build_ix()?`（remaining 去重）。
 
@@ -137,7 +137,7 @@ decode 后检查公共 Frame（仅测试/调试）：`public_frame_authority(fra
 
 ## 错误
 
-链上错误码体现为交易失败；对照 [error reference](../docs/errors.md)（6000–6035）。链下规划错误：`ScratchError`。
+链上错误码体现为交易失败；对照 [error reference](../docs/errors.md)（6000–6045）。链下规划错误：`ScratchError`。
 
 ## Program ID
 
